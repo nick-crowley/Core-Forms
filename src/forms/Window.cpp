@@ -9,6 +9,22 @@ Window::BeneathCursor{};
 
 Window::ExistingWindowCollection 
 Window::ExistingWindows{};
+	
+Response constexpr
+Window::Unhandled { Response::Unhandled };
+
+Response constexpr
+Window::Error { Response::Error };
+		
+Window::MessageDictionary constexpr
+Window::MessageDatabase;
+
+// o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=-~o Test Code o~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
+namespace core::forms::testing
+{
+	//! @test  Sanity-check that MSVC has genuinely initialized @c constexpr static field
+	static_assert(Window::MessageDatabase[0].Name == "WM_NULL"sv);
+}
 
 Window::HierarchyIterator::HierarchyIterator(::HWND parent, SearchBehaviour descendants) noexcept 
   : Flags{descendants}, Parent{parent}, Index{0}

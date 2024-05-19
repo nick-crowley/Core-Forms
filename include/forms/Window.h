@@ -1648,15 +1648,6 @@ namespace core::forms
 				this->Font = forms::Font{args.NewFont};
 		}
 	};
-	
-	Response constexpr
-	inline Window::Unhandled { Response::Unhandled };
-
-	Response constexpr
-	inline Window::Error { Response::Error };
-		
-	Window::MessageDictionary constexpr
-	inline Window::MessageDatabase;
 
 } // namespace core::forms
 
@@ -1669,9 +1660,5 @@ namespace core::meta
 // o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~o Global Functions o~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
 
 // o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=-~o Test Code o~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
-namespace core::forms::testing
-{
-	//! @test  Sanity-check that MSVC has genuinely initialized @c constexpr static field
-	static_assert(Window::MessageDatabase[0].Name == "WM_NULL"sv);
-}
+
 // o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=-o End of File o-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
