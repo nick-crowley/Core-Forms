@@ -38,14 +38,15 @@ namespace core::meta
 {
 	template <typename T>
 	concept HasAllControls = requires (T&& t) { 
-		{ t.AllControls } -> nstd::InputRangeConvertibleTo<forms::Window*>;
+		{ t.allControls() } -> nstd::InputRangeConvertibleTo<forms::Window*>;
 	};
 }
 // o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-o Class Declarations o-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
 namespace core::forms
 {
 	//! @brief  Imaginary control used to simplify manipulating multiple controls as a group
-	struct PanelControl
+	struct PanelControl;
+	/*struct PanelControl
 	{
 		template <typename Self>
 			requires meta::HasAllControls<std::remove_cvref_t<Self>>
@@ -62,7 +63,14 @@ namespace core::forms
 			for (auto* ctrl : self.AllControls)
 				ctrl->show();
 		}
-	};
+		
+		template <typename Self>
+			requires meta::HasAllControls<std::remove_cvref_t<Self>>
+		implicit operator 
+		Dialog::EarlyBoundControlCollection(this Self&& self) {
+			return Dialog::EarlyBoundControlCollection(self.AllControls);
+		}
+	};*/
 }
 // o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-o Non-member Methods o-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
 

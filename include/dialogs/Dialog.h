@@ -274,7 +274,7 @@ namespace core::forms
 			}
 		};
 
-	protected:
+	public:
 		//! @brief	Temporary storage for controls of _derived_ classes 
 		//! 
 		//! @remarks These are passed to this class prior to their constructors being executed so
@@ -284,6 +284,11 @@ namespace core::forms
 			// o~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-o Types & Constants o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
 		private:
 			using ControlAddressCollection = std::vector<Control*>;
+			using type = EarlyBoundControlCollection;
+
+			template <typename... Elements>
+			bool constexpr
+			static ElementsAreControlsOrCollections = (... && (std::convertible_to<Elements, forms::Control*> || std::convertible_to<Elements, type>));
 
 		public:
 			using const_iterator = ControlAddressCollection::const_iterator;
@@ -308,13 +313,76 @@ namespace core::forms
 			EarlyBoundControlCollection(std::initializer_list<Control*> controls)
 				: Controls(controls)
 			{}
+			
+			explicit constexpr
+			EarlyBoundControlCollection(Control* c)
+				: Controls(std::from_range, views::single(c))
+			{}
+
+			template <typename... Elements>
+				requires (sizeof...(Elements) >= 2) && type::ElementsAreControlsOrCollections<Elements...>
+			explicit constexpr
+			EarlyBoundControlCollection(Elements&&... controlsOrContainers)
+				: Controls(EarlyBoundControlCollection::flatten(std::forward<Elements>(controlsOrContainers)...))
+			{}
 			// o~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o Copy & Move Semantics o-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
 		public:
 			satisfies(EarlyBoundControlCollection,
 				constexpr IsSemiRegular
 			);
 			// o~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=o Static Methods o-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
+		protected:
+			template <typename... Elements>
+			size_t constexpr
+			static count(forms::Control*, Elements&&... r) {
+				return 1 + type::count(std::forward<Elements>(r)...);
+			}
+			
+			template <typename... Elements>
+			size_t constexpr
+			static count(type const& c, Elements&&... r) {
+				return c.size() + type::count(std::forward<Elements>(r)...);
+			}
 
+			size_t constexpr
+			static count() {
+				return 0;
+			}
+			
+			struct detail
+			{
+				template <typename... Elements>
+					requires ElementsAreControlsOrCollections<Elements...>
+				void constexpr
+				static flatten(std::vector<Control*>& out, Control* c, Elements&&... rest) {
+					out.push_back(c);
+					detail::flatten(out, rest...);
+				}
+			
+				template <typename... Elements>
+					requires ElementsAreControlsOrCollections<Elements...>
+				void constexpr
+				static flatten(std::vector<Control*>& out, EarlyBoundControlCollection const& c, Elements&&... rest) {
+					out.append_range(c);
+					detail::flatten(out, rest...);
+				}
+			
+				void constexpr
+				static flatten(std::vector<Control*>& out) 
+				{}
+			};
+
+			template <typename... Elements>
+				requires (sizeof...(Elements) >= 2) && ElementsAreControlsOrCollections<Elements...>
+			std::vector<Control*> constexpr
+			static flatten(Elements&&... controlsOrContainers) 
+			{
+				std::vector<Control*> controls;
+				size_t const n = type::count(controlsOrContainers...);
+				controls.reserve(n);
+				detail::flatten(controls, std::forward<Elements>(controlsOrContainers)...);
+				return controls;
+			}
 			// o~-~=~-~=~-~=~-~=~-~=~-~=~o Observer Methods & Operators o~-~=~-~=~-~=~-~=~-~=~-~=~o
 		public:
 			const_iterator constexpr
@@ -339,7 +407,6 @@ namespace core::forms
 			// o~-~=~-~=~-~=~-~=~-~=~-~=~-o Mutator Methods & Operators o~-~=~-~=~-~=~-~=~-~=~-~=~o
 		};
 
-	public:
 		class FormsExport DialogWindowClass : public forms::WindowClass {
 			// o~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-o Types & Constants o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
 		public:
@@ -876,6 +943,45 @@ namespace core::forms
 				this->post<WM_SYSCOMMAND>(SC_MINIMIZE);
 		}
 	};
+	
+
+	//! @brief  Imaginary control used to simplify manipulating multiple controls as a group
+	struct PanelControl
+	{
+	public:
+		template <typename Self>
+			requires meta::HasAllControls<std::remove_cvref_t<Self>>
+		void
+		anchors(this Self&& self, nstd::bitset<Side> newAnchors) {
+			for (auto* ctrl : self.allControls())
+				ctrl->anchors(newAnchors);
+		}
+
+		template <typename Self>
+			requires meta::HasAllControls<std::remove_cvref_t<Self>>
+		void
+		hide(this Self&& self) {
+			for (auto* ctrl : self.allControls())
+				ctrl->hide();
+		}
+
+		template <typename Self>
+			requires meta::HasAllControls<std::remove_cvref_t<Self>>
+		void
+		show(this Self&& self) {
+			for (auto* ctrl : self.allControls())
+				ctrl->show();
+		}
+
+	public:
+		template <typename Self>
+			requires meta::HasAllControls<std::remove_cvref_t<Self>>
+		implicit operator
+		Dialog::EarlyBoundControlCollection(this Self&& self) /*const*/ {
+			return Dialog::EarlyBoundControlCollection(self.allControls());
+		}
+	};
+	
 }	// namespace core::forms
 // o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-o Non-member Methods o-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
 
@@ -884,13 +990,22 @@ namespace core::forms
 // o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=-~o Test Code o~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
 namespace core::forms::testing
 {
-	struct DialogSpy : Dialog 
-	{
-		//! @test  Verify @c Dialog::EarlyBoundControlCollection can be constructed
+	struct EarlyBoundControlCollectionSpy : Dialog::EarlyBoundControlCollection
+	{	
+		//! @test  Verify @c Dialog::EarlyBoundControlCollection can be default-constructed
 		static_assert(EarlyBoundControlCollection{}.size() == 0);
+		
+		//! @test  Verify @c Dialog::EarlyBoundControlCollection doesn't confuse a single-item range for a standard constructor
+		static_assert(EarlyBoundControlCollection{{nullptr}}.size() == 1);
 		
 		//! @test  Verify @c Dialog::EarlyBoundControlCollection::size() returns number of controls provided at construction
 		static_assert(EarlyBoundControlCollection{{nullptr, nullptr}}.size() == 2);
+		
+		//! @test  Verify @c Dialog::EarlyBoundControlCollection::begin() returns first control provided at construction
+		static_assert(*EarlyBoundControlCollection{{nullptr, nullptr}}.begin() == nullptr);
+		
+		//! @test  Verify @c Dialog::EarlyBoundControlCollection::begin()++ returns second control provided at construction
+		static_assert(*std::next(EarlyBoundControlCollection{{nullptr, nullptr}}.begin()) == nullptr);
 
 		//! @test  Verify @c Dialog::EarlyBoundControlCollection move-constructor transfers all elements
 		static_assert(EarlyBoundControlCollection{
@@ -901,6 +1016,28 @@ namespace core::forms::testing
 		static_assert(EarlyBoundControlCollection{
 			(EarlyBoundControlCollection const&)EarlyBoundControlCollection{{nullptr, nullptr}}
 		}.size() == 2);
+		
+		//! @test  Verify @c Dialog::EarlyBoundControlCollection::count() measures a control argument correctly
+		static_assert(EarlyBoundControlCollection::count(nullptr) == 1);
+
+		//! @test  Verify @c Dialog::EarlyBoundControlCollection::count() measures a collection argument correctly
+		static_assert(EarlyBoundControlCollection::count(EarlyBoundControlCollection{nullptr}) == 1);
+
+		//! @test  Verify @c Dialog::EarlyBoundControlCollection::count() measures a collection of more than 1 elements correctly
+		static_assert(EarlyBoundControlCollection::count(EarlyBoundControlCollection{nullptr,nullptr}) == 2);
+
+		//! @test  Verify @c Dialog::EarlyBoundControlCollection::count() measures a two arguments correctly
+		static_assert(EarlyBoundControlCollection::count(nullptr, EarlyBoundControlCollection{nullptr,nullptr}) == 3);
+
+		//! @test  Verify @c Dialog::EarlyBoundControlCollection can be constructed from two arguments correctly
+		static_assert(EarlyBoundControlCollection(nullptr).size() == 1);
+		static_assert(EarlyBoundControlCollection(nullptr, nullptr).size() == 2);
+		static_assert(EarlyBoundControlCollection(EarlyBoundControlCollection(nullptr, nullptr), nullptr).size() == 3);
+		static_assert(EarlyBoundControlCollection(nullptr, EarlyBoundControlCollection(nullptr, nullptr)).size() == 3);
+
+		//! @test  Verify @c Dialog::EarlyBoundControlCollection can be constructed from three arguments correctly
+		static_assert(EarlyBoundControlCollection(nullptr, nullptr, nullptr).size() == 3);
+		static_assert(EarlyBoundControlCollection(EarlyBoundControlCollection(nullptr), EarlyBoundControlCollection(nullptr, nullptr), nullptr).size() == 4);
 	};
 }
 // o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=-o End of File o-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
