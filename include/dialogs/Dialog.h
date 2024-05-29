@@ -982,6 +982,33 @@ namespace core::forms
 		}
 	};
 	
+	//! @brief  Control with associated control for labelling
+	template <std::derived_from<forms::Control> ValueControl, 
+	          std::derived_from<forms::Control> LabelControl = forms::LabelControl>
+	class LabelledControlPair : public PanelControl
+	{
+	public:
+		ValueControl  Value;
+		LabelControl  Label;
+
+	public:
+		template <nstd::ExplicitlyConvertible<uint16_t> ValueIdent, 
+		          nstd::ExplicitlyConvertible<uint16_t> LabelIdent>
+		LabelledControlPair(ValueIdent valueId, LabelIdent labelId) 
+			: Value{static_cast<uint16_t>(valueId)}, Label{static_cast<uint16_t>(labelId)}
+		{}
+
+	public:
+		Dialog::EarlyBoundControlCollection
+		allControls() /*const*/ {
+			return Dialog::EarlyBoundControlCollection{&this->Value, &this->Label};
+		};
+
+		implicit operator
+		Dialog::EarlyBoundControlCollection() /*const*/ {
+			return this->allControls();
+		}
+	};
 }	// namespace core::forms
 // o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-o Non-member Methods o-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
 
