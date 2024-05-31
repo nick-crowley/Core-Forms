@@ -288,7 +288,48 @@ namespace core::forms
 
 			template <typename... Elements>
 			bool constexpr
-			static ElementsAreControlsOrCollections = (... && (std::convertible_to<Elements, forms::Control*> || std::convertible_to<Elements, type>));
+			static ControlOrCollectionPointers = (... && (std::is_pointer_v<Elements> 
+			        && (nstd::ConvertibleToAnyOf<Elements, forms::Control const*, EarlyBoundControlCollection const*>)  
+			            || meta::HasAllControls<std::remove_const_t<std::remove_pointer_t<Elements>>>));
+
+			struct count_impl
+			{
+				size_t constexpr
+				static count(forms::Control const*) {
+					return 1;
+				}
+				
+				size_t constexpr
+				static count(EarlyBoundControlCollection const* c) {
+					return c->size();
+				}
+				
+				template <meta::HasAllControls Collection>
+				size_t constexpr
+				static count(Collection const* c) {
+					auto allControls = const_cast<Collection*>(c)->allControls();
+					return allControls.size();	
+				}
+			};
+
+			struct flatten_impl
+			{
+				auto constexpr
+				static flatten(Control const* c) {
+					return views::single(const_cast<Control*>(c));
+				}
+			
+				auto constexpr
+				static flatten(EarlyBoundControlCollection const* c) {
+					return views::all(*c);
+				}
+					
+				template <meta::HasAllControls Collection>
+				auto constexpr
+				static flatten(Collection const* c) {
+					return views::all(const_cast<Collection*>(c)->allControls());
+				}
+			};
 
 		public:
 			using const_iterator = ControlAddressCollection::const_iterator;
@@ -302,16 +343,10 @@ namespace core::forms
 			ControlAddressCollection  Controls;
 			// o~-~=~-~=~-~=~-~=~-~=~-~=~-o Construction & Destruction o=~-~=~-~=~-~=~-~=~-~=~-~=~o
 		public:
-			template <nstd::InputRangeConvertibleTo<Control*> AnyCollection>
-				requires (!std::same_as<std::remove_cvref_t<AnyCollection>, EarlyBoundControlCollection>)
+			template <nstd::InputRangeConvertibleTo<Control*> ControlPointerInputRange>
 			explicit constexpr
-			EarlyBoundControlCollection(AnyCollection&& controls)
-				: Controls(std::from_range, std::forward<AnyCollection>(controls))
-			{}
-			
-			explicit constexpr
-			EarlyBoundControlCollection(std::initializer_list<Control*> controls)
-				: Controls(controls)
+			EarlyBoundControlCollection(ControlPointerInputRange* controls)
+				: Controls(std::from_range, *controls)
 			{}
 			
 			explicit constexpr
@@ -320,10 +355,10 @@ namespace core::forms
 			{}
 
 			template <typename... Elements>
-				requires (sizeof...(Elements) >= 2) && type::ElementsAreControlsOrCollections<Elements...>
+				requires (sizeof...(Elements) >= 2) && type::ControlOrCollectionPointers<Elements...>
 			explicit constexpr
-			EarlyBoundControlCollection(Elements&&... controlsOrContainers)
-				: Controls(EarlyBoundControlCollection::flatten(std::forward<Elements>(controlsOrContainers)...))
+			EarlyBoundControlCollection(Elements... controlsOrContainers)
+				: Controls(std::from_range, type::flatten(std::forward<Elements>(controlsOrContainers)...))
 			{}
 			// o~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o Copy & Move Semantics o-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
 		public:
@@ -333,54 +368,19 @@ namespace core::forms
 			// o~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=o Static Methods o-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
 		protected:
 			template <typename... Elements>
+				requires ControlOrCollectionPointers<Elements...>
 			size_t constexpr
-			static count(forms::Control*, Elements&&... r) {
-				return 1 + type::count(std::forward<Elements>(r)...);
-			}
-			
-			template <typename... Elements>
-			size_t constexpr
-			static count(type const& c, Elements&&... r) {
-				return c.size() + type::count(std::forward<Elements>(r)...);
+			static count(Elements... r) {
+				return (type::count_impl::count(r) + ...);
 			}
 
-			size_t constexpr
-			static count() {
-				return 0;
-			}
-			
-			struct detail
-			{
-				template <typename... Elements>
-					requires ElementsAreControlsOrCollections<Elements...>
-				void constexpr
-				static flatten(std::vector<Control*>& out, Control* c, Elements&&... rest) {
-					out.push_back(c);
-					detail::flatten(out, rest...);
-				}
-			
-				template <typename... Elements>
-					requires ElementsAreControlsOrCollections<Elements...>
-				void constexpr
-				static flatten(std::vector<Control*>& out, EarlyBoundControlCollection const& c, Elements&&... rest) {
-					out.append_range(c);
-					detail::flatten(out, rest...);
-				}
-			
-				void constexpr
-				static flatten(std::vector<Control*>& out) 
-				{}
-			};
-
 			template <typename... Elements>
-				requires (sizeof...(Elements) >= 2) && ElementsAreControlsOrCollections<Elements...>
+				requires nstd::AtLeastOneType<Elements...> && ControlOrCollectionPointers<Elements...>
 			std::vector<Control*> constexpr
-			static flatten(Elements&&... controlsOrContainers) 
+			static flatten(Elements... controlsOrContainers)
 			{
 				std::vector<Control*> controls;
-				size_t const n = type::count(controlsOrContainers...);
-				controls.reserve(n);
-				detail::flatten(controls, std::forward<Elements>(controlsOrContainers)...);
+				(controls.append_range(type::flatten_impl::flatten(controlsOrContainers)) , ...);
 				return controls;
 			}
 			// o~-~=~-~=~-~=~-~=~-~=~-~=~o Observer Methods & Operators o~-~=~-~=~-~=~-~=~-~=~-~=~o
@@ -972,14 +972,6 @@ namespace core::forms
 			for (auto* ctrl : self.allControls())
 				ctrl->show();
 		}
-
-	public:
-		template <typename Self>
-			requires meta::HasAllControls<std::remove_cvref_t<Self>>
-		implicit operator
-		Dialog::EarlyBoundControlCollection(this Self&& self) /*const*/ {
-			return Dialog::EarlyBoundControlCollection(self.allControls());
-		}
 	};
 	
 	//! @brief  Control with associated control for labelling
@@ -1000,14 +992,9 @@ namespace core::forms
 
 	public:
 		Dialog::EarlyBoundControlCollection
-		allControls() /*const*/ {
+		allControls() /* mutable */ {
 			return Dialog::EarlyBoundControlCollection{&this->Value, &this->Label};
 		};
-
-		implicit operator
-		Dialog::EarlyBoundControlCollection() /*const*/ {
-			return this->allControls();
-		}
 	};
 
 	//! @brief  Control with two associated controls: one for labelling and another for validation
@@ -1031,14 +1018,9 @@ namespace core::forms
 
 	public:
 		Dialog::EarlyBoundControlCollection
-		allControls() /*const*/ {
+		allControls() /* mutable */ {
 			return Dialog::EarlyBoundControlCollection{&this->Value, &this->Label, &this->Validity};
 		};
-
-		implicit operator
-		Dialog::EarlyBoundControlCollection() /*const*/ {
-			return this->allControls();
-		}
 	};
 
 }	// namespace core::forms
@@ -1050,53 +1032,115 @@ namespace core::forms
 namespace core::forms::testing
 {
 	struct EarlyBoundControlCollectionSpy : Dialog::EarlyBoundControlCollection
-	{	
+	{
+		nstd::return_t<Control*> constexpr
+		static one = nullptr,
+		       two = nullptr,
+		       three = nullptr,
+		       four = nullptr;
+
+		//! @test  Verify @c Dialog::EarlyBoundControlCollection::count() measures an individual argument correctly
+		static_assert(EarlyBoundControlCollection::count(one) == 1);
+		
+		//! @test  Verify @c Dialog::EarlyBoundControlCollection::count() measures multiple individual arguments correctly
+		static_assert(EarlyBoundControlCollection::count(one, two) == 2);
+		static_assert(EarlyBoundControlCollection::count(one, two, three) == 3);
+		
+		//! @test  Verify @c Dialog::EarlyBoundControlCollection::flatten() flattens individual elements into correctly sized array
+		static_assert(EarlyBoundControlCollection::flatten(one) == std::vector{one});
+		static_assert(EarlyBoundControlCollection::flatten(one, two) == std::vector{one, two});
+		static_assert(EarlyBoundControlCollection::flatten(one, two, three) == std::vector{one, two, three});
+		
 		//! @test  Verify @c Dialog::EarlyBoundControlCollection can be default-constructed
 		static_assert(EarlyBoundControlCollection{}.size() == 0);
-		
+
 		//! @test  Verify @c Dialog::EarlyBoundControlCollection doesn't confuse a single-item range for a standard constructor
-		static_assert(EarlyBoundControlCollection{{nullptr}}.size() == 1);
+		static_assert(EarlyBoundControlCollection{{one}}.size() == 1);  // NB: not sure how this tests that
 		
 		//! @test  Verify @c Dialog::EarlyBoundControlCollection::size() returns number of controls provided at construction
-		static_assert(EarlyBoundControlCollection{{nullptr, nullptr}}.size() == 2);
+		static_assert(EarlyBoundControlCollection{one}.size() == 1);
+		static_assert(EarlyBoundControlCollection{one, two}.size() == 2);
+		static_assert(EarlyBoundControlCollection{one, two, three}.size() == 3);
 		
 		//! @test  Verify @c Dialog::EarlyBoundControlCollection::begin() returns first control provided at construction
-		static_assert(*EarlyBoundControlCollection{{nullptr, nullptr}}.begin() == nullptr);
+		static_assert(*EarlyBoundControlCollection{one, two}.begin() == one);
 		
 		//! @test  Verify @c Dialog::EarlyBoundControlCollection::begin()++ returns second control provided at construction
-		static_assert(*std::next(EarlyBoundControlCollection{{nullptr, nullptr}}.begin()) == nullptr);
+		static_assert(*std::next(EarlyBoundControlCollection{one, two}.begin()) == two);
 
 		//! @test  Verify @c Dialog::EarlyBoundControlCollection move-constructor transfers all elements
 		static_assert(EarlyBoundControlCollection{
-			EarlyBoundControlCollection{{nullptr, nullptr}}
+			EarlyBoundControlCollection{one, two}
 		}.size() == 2);
 
 		//! @test  Verify @c Dialog::EarlyBoundControlCollection copy-constructor copies all elements
 		static_assert(EarlyBoundControlCollection{
-			(EarlyBoundControlCollection const&)EarlyBoundControlCollection{{nullptr, nullptr}}
+			(EarlyBoundControlCollection const&)EarlyBoundControlCollection{one, two}
 		}.size() == 2);
+
+#if C2131_ExpressionDidNotEvaluateToAConstant
+		EarlyBoundControlCollection constexpr
+		static containerOfOne{one}, containerOfTwo{one, two}, containerOfThree{one, two, three};
+
+		//! @test  Verify @c Dialog::EarlyBoundControlCollection::count() measures a collection of 1 element correctly
+		static_assert(EarlyBoundControlCollection::count(&containerOfOne) == 1);
+
+		EarlyBoundControlCollection constexpr
+		static containerOfTwo{one, two};
+
+		//! @test  Verify @c Dialog::EarlyBoundControlCollection::count() measures a collection of more than 1 element correctly
+		static_assert(EarlyBoundControlCollection::count(&containerOfTwo) == 2);
 		
-		//! @test  Verify @c Dialog::EarlyBoundControlCollection::count() measures a control argument correctly
-		static_assert(EarlyBoundControlCollection::count(nullptr) == 1);
+		//! @test  Verify @c Dialog::EarlyBoundControlCollection::count() measures the sum of individual items and collections correctly
+		static_assert(EarlyBoundControlCollection::count(one, &containerOfTwo) == 3);
+		static_assert(EarlyBoundControlCollection::count(&containerOfTwo, one) == 3);
+		
+		EarlyBoundControlCollection constexpr
+		static containerOfThree{one, two, three};
 
-		//! @test  Verify @c Dialog::EarlyBoundControlCollection::count() measures a collection argument correctly
-		static_assert(EarlyBoundControlCollection::count(EarlyBoundControlCollection{nullptr}) == 1);
+		//! @test  Verify @c Dialog::EarlyBoundControlCollection can be constructed from a collection and individual items correctly
+		static_assert(EarlyBoundControlCollection(&containerOfTwo, three).size() == 3);
+		static_assert(EarlyBoundControlCollection(one, &containerOfTwo).size() == 3);
 
-		//! @test  Verify @c Dialog::EarlyBoundControlCollection::count() measures a collection of more than 1 elements correctly
-		static_assert(EarlyBoundControlCollection::count(EarlyBoundControlCollection{nullptr,nullptr}) == 2);
+		//! @test  Verify @c Dialog::EarlyBoundControlCollection can be constructed from two collections correctly
+		static_assert(EarlyBoundControlCollection(&containerOfOne, &containerOfTwo, four).size() == 4);
+#endif
+		
+#if C2131_ExpressionDidNotEvaluateToAConstant
+		//! @test  Verify @c Dialog::EarlyBoundControlCollection::count() measures a collection of 1 element correctly
+		struct CompatibleCollectionOfOne
+		{
+			Control* Fake1 {};
 
-		//! @test  Verify @c Dialog::EarlyBoundControlCollection::count() measures a two arguments correctly
-		static_assert(EarlyBoundControlCollection::count(nullptr, EarlyBoundControlCollection{nullptr,nullptr}) == 3);
+			Dialog::EarlyBoundControlCollection constexpr
+			allControls() {
+				return EarlyBoundControlCollection{this->Fake1};
+			}
+		};
+		static_assert(meta::HasAllControls<CompatibleCollectionOfOne>);
+	
+		CompatibleCollectionOfOne constexpr
+		static containerOfOne;
+		
+		static_assert(EarlyBoundControlCollection::count(&containerOfOne) == 1);
+			
+		//! @test  Verify @c Dialog::EarlyBoundControlCollection::count() measures a collection of more than 1 element correctly
+		struct CompatibleCollectionOfTwo
+		{
+			Control* Fake1 {};
+			Control* Fake2 {};
 
-		//! @test  Verify @c Dialog::EarlyBoundControlCollection can be constructed from two arguments correctly
-		static_assert(EarlyBoundControlCollection(nullptr).size() == 1);
-		static_assert(EarlyBoundControlCollection(nullptr, nullptr).size() == 2);
-		static_assert(EarlyBoundControlCollection(EarlyBoundControlCollection(nullptr, nullptr), nullptr).size() == 3);
-		static_assert(EarlyBoundControlCollection(nullptr, EarlyBoundControlCollection(nullptr, nullptr)).size() == 3);
-
-		//! @test  Verify @c Dialog::EarlyBoundControlCollection can be constructed from three arguments correctly
-		static_assert(EarlyBoundControlCollection(nullptr, nullptr, nullptr).size() == 3);
-		static_assert(EarlyBoundControlCollection(EarlyBoundControlCollection(nullptr), EarlyBoundControlCollection(nullptr, nullptr), nullptr).size() == 4);
+			Dialog::EarlyBoundControlCollection constexpr
+			allControls() {
+				return EarlyBoundControlCollection{this->Fake1, this->Fake2};
+			}
+		};
+		CompatibleCollectionOfTwo constexpr
+		static containerOfTwo;
+		
+		static_assert(meta::HasAllControls<CompatibleCollectionOfTwo>);
+		static_assert(EarlyBoundControlCollection::count(&containerOfTwo) == 2);
+#endif
 	};
 }
 // o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=-o End of File o-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
