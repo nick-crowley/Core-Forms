@@ -146,7 +146,7 @@ namespace core::forms
 		// o~=~-~=~-~=~-~=~-~=~-~=~-~=~-o Mutator Methods & Operators o~-~=~-~=~-~=~-~=~-~=~-~=~-~o
 	public:
 		void
-		anchors(nstd::bitset<Side> newAnchors) noexcept {
+		anchors(nstd::bitset<Side> newAnchors) {
 			using enum Side;
 			ThrowIf(newAnchors, newAnchors.test(Centre) && newAnchors.test(Left|Right));
 			ThrowIf(newAnchors, newAnchors.test(VCentre) && newAnchors.test(Top|Bottom));
