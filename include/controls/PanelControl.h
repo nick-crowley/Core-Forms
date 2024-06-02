@@ -34,25 +34,27 @@
 // o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~o Macro Definitions o-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
 
 // o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~o Constants & Enumerations o~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
-namespace core::meta
-{
-	template <typename T>
-	concept HasAllControls = requires (T&& t) { 
-		{ t.allControls() } -> nstd::InputRangeConvertibleTo<forms::Control*>;
-	};
-}
+
 // o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-o Class Declarations o-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
 namespace core::forms
 {
 	//! @brief  Imaginary control used to simplify manipulating multiple controls as a group
-	struct PanelControl;
-	/*struct PanelControl
+	struct PanelControl
 	{
+	public:
+		template <typename Self>
+			requires meta::HasAllControls<std::remove_cvref_t<Self>>
+		void
+		anchors(this Self&& self, nstd::bitset<Side> newAnchors) {
+			for (auto* ctrl : self.allControls())
+				ctrl->anchors(newAnchors);
+		}
+
 		template <typename Self>
 			requires meta::HasAllControls<std::remove_cvref_t<Self>>
 		void
 		hide(this Self&& self) {
-			for (auto* ctrl : self.AllControls)
+			for (auto* ctrl : self.allControls())
 				ctrl->hide();
 		}
 
@@ -60,10 +62,10 @@ namespace core::forms
 			requires meta::HasAllControls<std::remove_cvref_t<Self>>
 		void
 		show(this Self&& self) {
-			for (auto* ctrl : self.AllControls)
+			for (auto* ctrl : self.allControls())
 				ctrl->show();
 		}
-	};*/
+	};
 }
 // o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-o Non-member Methods o-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
 

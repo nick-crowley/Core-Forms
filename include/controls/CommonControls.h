@@ -41,7 +41,6 @@
 #include "controls/ComboBoxControl.h"
 #include "controls/ListBoxControl.h"
 #include "controls/ListViewControl.h"
-#include "controls/PanelControl.h"
 #include "controls/ProgressBarControl.h"
 #include "win/SharedLibrary.h"
 #include "com/Version.h"
@@ -137,43 +136,6 @@ namespace core::forms
 		// o~=~-~=~-~=~-~=~-~=~-~=~-~=~o Observer Methods & Operators o~-~=~-~=~-~=~-~=~-~=~-~=~-~o
 
 		// o~=~-~=~-~=~-~=~-~=~-~=~-~=~-o Mutator Methods & Operators o~-~=~-~=~-~=~-~=~-~=~-~=~-~o
-	};
-
-	//! @brief  Control with associated control for labelling
-	template <std::derived_from<forms::Control> ValueControl, 
-			  std::derived_from<forms::Control> LabelControl = forms::LabelControl>
-	class LabelledControlPair
-	{
-	public:
-		ValueControl  Value;
-		LabelControl  Label;
-
-	public:
-		template <nstd::ExplicitlyConvertible<uint16_t> ValueIdent, 
-				  nstd::ExplicitlyConvertible<uint16_t> LabelIdent>
-		LabelledControlPair(ValueIdent valueId, LabelIdent labelId) 
-			: Value{static_cast<uint16_t>(valueId)}, Label{static_cast<uint16_t>(labelId)}
-		{}
-	};
-
-	//! @brief  Control with two associated controls: one for labelling and another for validation
-	template <std::derived_from<forms::Control> ValueControl, 
-			  std::derived_from<forms::Control> LabelControl = forms::LabelControl, 
-			  std::derived_from<forms::Control> ValidationControl = forms::LabelControl>
-	class ValidatedControlTriplet : public LabelledControlPair<ValueControl, LabelControl>
-	{
-		using base = LabelledControlPair<ValueControl, LabelControl>;
-
-	public:
-		ValidationControl  Validity;
-
-	public:
-		template <nstd::ExplicitlyConvertible<uint16_t> ValueIdent, 
-				  nstd::ExplicitlyConvertible<uint16_t> LabelIdent,
-				  nstd::ExplicitlyConvertible<uint16_t> ValidityIdent>
-		ValidatedControlTriplet(ValueIdent valueId, LabelIdent labelId, ValidityIdent validId) 
-			: base{valueId, labelId}, Validity{static_cast<uint16_t>(validId)}
-		{}
 	};
 }
 // o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-o Non-member Methods o-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o

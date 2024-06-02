@@ -71,6 +71,12 @@ namespace core::meta
 // o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-o Class Declarations o-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
 namespace core::meta 
 {
+	//! @brief	Any type which exposes an @c allControls() method returning a range of @c forms::Control*
+	template <typename T>
+	concept HasAllControls = requires (T&& t) { 
+		{ t.allControls() } -> nstd::InputRangeConvertibleTo<forms::Control*>;
+	};
+
 	//! @brief	Any control which exposes a @c WindowClass with an @c OriginalWndProc member
 	template <typename T>
 	concept SubclassedControl = std::derived_from<std::remove_reference_t<T>,forms::Control> 
