@@ -48,20 +48,20 @@ namespace core::forms
 		using base = LabelledControlPair<ValueControl, LabelControl>;
 
 	public:
-		ValidationControl  Validity;
+		ValidationControl  ValidityLabel;
 
 	public:
 		template <nstd::ExplicitlyConvertible<uint16_t> ValueIdent, 
 		          nstd::ExplicitlyConvertible<uint16_t> LabelIdent,
 		          nstd::ExplicitlyConvertible<uint16_t> ValidityIdent>
 		ValidatedControlTriplet(ValueIdent valueId, LabelIdent labelId, ValidityIdent validId) 
-			: base{valueId, labelId}, Validity{static_cast<uint16_t>(validId)}
+			: base{valueId, labelId}, ValidityLabel{static_cast<uint16_t>(validId)}
 		{}
 
 	public:
 		Dialog::EarlyBoundControlCollection
 		allControls() /* mutable */ {
-			return Dialog::EarlyBoundControlCollection{&this->Value, &this->Label, &this->Validity};
+			return Dialog::EarlyBoundControlCollection{&this->Value, &this->Label, &this->ValidityLabel};
 		};
 	};
 }
