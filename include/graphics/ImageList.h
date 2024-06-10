@@ -27,7 +27,7 @@
 #pragma once
 // o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o Header Files o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
 #include "library/core.Forms.h"
-#include "com/Adapter.h"
+#include "com/ComMethod.h"
 #include "com/Annotations.h"
 #include "com/SharedPtr.h"
 #include "graphics/Graphics.h"
@@ -54,31 +54,35 @@ namespace core::forms
 {
 	class ImageList
 	{
-		class CoImageListImpl : public com::adapter<::IImageList2>
+		class CoImageListImpl
 		{
-			using base = com::adapter<interface_type>;
+			using interface_type = ::IImageList2;
+
+		private:
+			com::shared_ptr<interface_type> Object;
 
 		public:
-			method_t<1,&interface_type::Add>              add = base::method<1>(&interface_type::Add);
-			method_t<0,&interface_type::Draw>             draw = base::method<0>(&interface_type::Draw);
-			method_t<1,&interface_type::GetBkColor>       getBkColour = base::method<1>(&interface_type::GetBkColor);
-			method_t<1,&interface_type::GetIcon>          getIcon = base::method<1>(&interface_type::GetIcon);
-			method_t<1,&interface_type::GetImageCount>    getImageCount = base::method<1>(&interface_type::GetImageCount);
-			method_t<1,&interface_type::GetImageInfo>     getImageInfo = base::method<1>(&interface_type::GetImageInfo);
-			method_t<1,&interface_type::GetImageRect>     getImageRect = base::method<1>(&interface_type::GetImageRect);
-			method_t<2,&interface_type::GetIconSize>      getIconSize = base::method<2>(&interface_type::GetIconSize);
-			method_t<1,&interface_type::GetOverlayImage>  getOverlayImage = base::method<1>(&interface_type::GetOverlayImage);
-			method_t<0,&interface_type::Initialize>       initialize = base::method<0>(&interface_type::Initialize);
-			method_t<0,&interface_type::Remove>           remove = base::method<0>(&interface_type::Remove);
-			method_t<1,&interface_type::ReplaceIcon>      replaceIcon = base::method<1>(&interface_type::ReplaceIcon);
-			method_t<1,&interface_type::SetBkColor>       setBkColour = base::method<1>(&interface_type::SetBkColor);
-			method_t<0,&interface_type::SetIconSize>      setIconSize = base::method<0>(&interface_type::SetIconSize);
-			method_t<0,&interface_type::SetImageCount>    setImageCount = base::method<0>(&interface_type::SetImageCount);
-			method_t<0,&interface_type::SetOverlayImage>  setOverlayImage = base::method<0>(&interface_type::SetOverlayImage);
+			com::ComMethod<&interface_type::Add,1>               add{*this->Object};
+			com::ComMethod<&interface_type::Draw>                draw{*this->Object};
+			com::ComMethod<&interface_type::GetBkColor,1>        getBkColour{*this->Object};
+			com::ComMethod<&interface_type::GetIcon,1>           getIcon{*this->Object};
+			com::ComMethod<&interface_type::GetImageCount,1>     getImageCount{*this->Object};
+			com::ComMethod<&interface_type::GetImageInfo,1>      getImageInfo{*this->Object};
+			com::ComMethod<&interface_type::GetImageRect,1>      getImageRect{*this->Object};
+			com::ComMethod<&interface_type::GetIconSize,2>       getIconSize{*this->Object};
+			com::ComMethod<&interface_type::GetOverlayImage,1>   getOverlayImage{*this->Object};
+			com::ComMethod<&interface_type::Initialize>          initialize{*this->Object};
+			com::ComMethod<&interface_type::Remove>              remove{*this->Object};
+			com::ComMethod<&interface_type::ReplaceIcon,1>       replaceIcon{*this->Object};
+			com::ComMethod<&interface_type::SetBkColor,1>        setBkColour{*this->Object};
+			com::ComMethod<&interface_type::SetIconSize>         setIconSize{*this->Object};
+			com::ComMethod<&interface_type::SetImageCount>       setImageCount{*this->Object};
+			com::ComMethod<&interface_type::SetOverlayImage>     setOverlayImage{*this->Object};
 
 		public:
+			explicit
 			CoImageListImpl(com::shared_ptr<interface_type> ptr) 
-			  : base{ptr}
+			  : Object{ThrowIfEmpty(ptr)}
 			{}
 		};
 
