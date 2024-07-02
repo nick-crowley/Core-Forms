@@ -95,7 +95,9 @@ LookNFeelProvider::clientArea(Window& wnd, Rect bounds) const
 		return this->FrameDecorator->clientArea(wnd, bounds);
 
 	Size const Frame{SystemMetric::cxSizeFrame, SystemMetric::cySizeFrame};
-	Rect client = bounds - Border{2 * Frame} - Border{0, Measurement{SystemMetric::cyCaption}, 0, 0};
+	Rect client = bounds - Border{2 * Frame};
+	if (wnd.style().test(WindowStyle::Caption))
+		client.Top += Measurement{SystemMetric::cyCaption};
 	if (wnd.menu().has_value())
 		client.Top += Measurement{SystemMetric::cyMenu};
 	return client;
@@ -120,8 +122,11 @@ LookNFeelProvider::nonClientArea(Coords results, nstd::bitset<WindowStyle> style
 	if (this->FrameDecorator)
 		return this->FrameDecorator->nonClientArea(results, style, wnd);
 
-	// Caption
 	NonClientLayout bounds{wnd};
+	if (style.test(WindowStyle::Child))
+		return bounds;
+
+	// Caption
 	Size const Frame{SystemMetric::cxSizeFrame, SystemMetric::cySizeFrame};
 	bounds.Caption = Rect{Point::Zero, Size{wnd.width(), Measurement{SystemMetric::cyCaption}}} 
 	               - Border{2 * Frame.Width, win::Unused<LONG>}

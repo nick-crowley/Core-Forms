@@ -29,7 +29,9 @@ Rect
 ModernLookNFeel::clientArea(Window& wnd, Rect bounds) const
 {	
 	Size const Frame{SystemMetric::cxSizeFrame, SystemMetric::cySizeFrame};
-	Rect client = bounds - Border{2 * Frame} - Border{0, 1.5f * Measurement{SystemMetric::cyCaption}, 0, 0};
+	Rect client = bounds - Border{2 * Frame};
+	if (wnd.style().test(WindowStyle::Caption))
+		client.Top += 1.5f * Measurement{SystemMetric::cyCaption};
 	if (wnd.menu().has_value())
 		client.Top += 1.5f * Measurement{SystemMetric::cyMenu};
 	return client;
@@ -47,6 +49,8 @@ ModernLookNFeel::nonClientArea(Coords results, nstd::bitset<WindowStyle> style, 
 	
 	// Base non-client area upon the default
 	NonClientLayout bounds = base::nonClientArea(results, style, wnd);
+	if (style.test(WindowStyle::Child))
+		return bounds;
 	
 	// Extend height of caption by 50%
 	Rect::value_type const CaptionExtension = bounds.Caption.height() / 2;
@@ -204,11 +208,18 @@ ModernLookNFeel::draw(Dialog& dlg, NonClientPaintEventArgs& args) const
 	ThrowIfNot(args, args.Graphics == nullopt);
 	args.beginPaint();
 
+	final_act(&) noexcept {
+		args.Graphics->restore();
+		args.endPaint();
+	};
+	auto const style = dlg.style();
+	if (!style.test(WindowStyle::Caption))
+		return 0;
+
 	auto const isActive = args.CaptionState == WindowCaptionState::Active;
 	auto const components = this->nonClientArea(Coords::Window, args.Window.style(), args.Bounds);
 	auto const captionColour = isActive ? this->caption().Active : this->caption().Inactive;
 	auto const textColour = isActive ? this->primary() : this->tertiary();
-	auto const style = dlg.style();
 	AnyColour const buttonColours[2] { captionColour, this->secondary() };
 
 	// Draw window caption; colour according to activation-state
@@ -283,9 +294,6 @@ ModernLookNFeel::draw(Dialog& dlg, NonClientPaintEventArgs& args) const
 		args.Graphics->setBrush(dlg.backColour());
 		args.Graphics->fillRect(components.MenuBar + Rect{lastItemArea.Right,0,0,0});
 	}
-
-	args.Graphics->restore();
-	args.endPaint();
 	return 0;
 }
 
