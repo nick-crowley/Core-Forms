@@ -581,18 +581,22 @@ namespace core::forms
 		// o~=~-~=~-~=~-~=~-~=~-~=~-~=~-o Mutator Methods & Operators o~-~=~-~=~-~=~-~=~-~=~-~=~-~o
 	public:
 		void 
-		createEmbedded(win::Module source, Window& parent, Border border)
+		createEmbedded(win::Module source, Window& parent, Rect area)
 		{
-			auto const Area = parent.clientRect() - border;
 			this->createInternal(source, DialogMode::NonModal, &parent);
-			this->move(Area.topLeft());
-			this->resize(Area.size());
+			this->reposition(area);
 		}
 
 		void 
 		createEmbedded(Window& parent, Border border)
 		{
-			this->createEmbedded(win::ProcessModule, parent, border);
+			this->createEmbedded(win::ProcessModule, parent, parent.clientRect() - border);
+		}
+		
+		void 
+		createEmbedded(Window& parent, Rect area)
+		{
+			this->createEmbedded(win::ProcessModule, parent, area);
 		}
 
 		void 
