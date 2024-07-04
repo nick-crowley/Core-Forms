@@ -424,11 +424,12 @@ namespace core::forms
 				this->registér();
 			}
 			
-			DialogWindowClass(win::ResourceId clsName, Icon icon) : forms::WindowClass(win::ResourceId::parse(WC_DIALOG))
+			explicit
+			DialogWindowClass(win::ResourceId clsName, std::optional<Icon> icon = nullopt) : forms::WindowClass(win::ResourceId::parse(WC_DIALOG))
 			{
 				this->Name = clsName;
-				this->SmallIcon = icon.handle();
-				this->LargeIcon = icon.handle();
+				this->SmallIcon = icon ? icon->handle() : SharedIcon{};
+				this->LargeIcon = icon ? icon->handle() : SharedIcon{};
 				this->OriginalWndProc = std::exchange(this->WndProc, Dialog::interceptMessageHandler);
 				this->Style |= ClassStyle::GlobalClass;
 				this->registér();
