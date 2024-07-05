@@ -29,6 +29,7 @@
 #include "library/core.Forms.h"
 #include "graphics/Font.h"
 #include "graphics/Graphics.h"
+#include "lookNfeel/ILookNFeelProvider.h"
 // o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o Name Imports o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
 
 // o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o Forward Declarations o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
@@ -118,6 +119,21 @@ namespace core::forms
 		FontBuilder&
 		fromExisting(Font const& f) {
 			this->ExistingFont = f.handle();
+			return *this;
+		}
+		
+		FontBuilder&
+		fromParagraph(SharedLookNFeelProvider look) {
+			return this->fromExisting(ThrowIfEmpty(look)->paragraph());
+		}
+		
+		FontBuilder&
+		fromParagraphWith(SharedLookNFeelProvider look, std::optional<PointSize> height = nullopt, std::optional<FontWeight> weight = nullopt) {
+			this->fromExisting(ThrowIfEmpty(look)->paragraph());
+			if (height)
+				this->withSize(*height);
+			if (weight)
+				this->withWeight(*weight);
 			return *this;
 		}
 
