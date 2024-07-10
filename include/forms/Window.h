@@ -32,6 +32,7 @@
 #include "com/SharedPtr.h"
 #include "lookNfeel/ILookNFeelProvider.h"
 #include "core/ObservableEvent.h"
+#include "com/Variant.h"
 #include "forms/Accessible.h"
 #include "forms/BuiltInWindowMessages.h"
 #include "forms/Response.h"
@@ -171,11 +172,11 @@ namespace core::forms
 			::HRESULT
 			COMAPI get_accRole(::VARIANT child, com::out_t<::VARIANT> role) override {
 				
-				if (!this->Window.Children.contains(child.iVal))
+				if (!this->Window.Children.contains(com::variant{child}))
 					return E_INVALIDARG;
 
-				role->vt = VT_I4;
-				role->lVal = static_cast<long>(this->Window.Children[child.iVal].role());
+				auto const r = this->Window.Children[com::variant{child}].role();
+				*role = com::variant{std::to_underlying(r)}.detach();
 				return S_OK;
 			}
 		};
