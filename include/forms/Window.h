@@ -1066,11 +1066,11 @@ namespace core::forms
 		
 		void
 		text(RichText rt) {
-			base::text(rt.Text);
 			if (rt.Colour)
 				this->textColour(*rt.Colour);
 			if (rt.Font)
 				this->font(*rt.Font);
+			base::text(rt.Text);
 		}
 		
 		template <typename... Params>
