@@ -792,7 +792,7 @@ namespace core::forms
 			NotCopyable,
 			IsMoveConstructible noexcept,
 			NotMoveAssignable,
-			NotEqualityComparable,
+			//IsEqualityComparable = custom,
 			NotSortable,
 			IsPolymorphic
 		);
@@ -910,6 +910,14 @@ namespace core::forms
 		Warning
 		static unrecognisedNotificationLogEntry(NotifyEventArgs args);
 
+	public:
+		template <typename Self, typename Other>
+			requires requires (Other& o) { o.ident(); }
+			&& (std::derived_from<Other, Window> || std::derived_from<Other, UnmanagedWindow>)
+		bool
+		operator==(this Self&& self, Other const& r) noexcept(noexcept(self.ident()) && noexcept(r.ident())) {
+			return self.ident() == r.ident();
+		}
 		// o~=~-~=~-~=~-~=~-~=~-~=~-~=~o Observer Methods & Operators o~-~=~-~=~-~=~-~=~-~=~-~=~-~o
 	public:
 		using base::active;
