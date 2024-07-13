@@ -110,7 +110,7 @@ namespace core::forms
 			NotCopyable,
 			IsMoveConstructible noexcept,
 			NotMoveAssignable,
-			NotEqualityComparable,
+			//IsEqualityComparable = custom,
 			NotSortable
 		);
 		// o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=o Static Methods o-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~o

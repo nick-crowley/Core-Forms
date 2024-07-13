@@ -910,14 +910,6 @@ namespace core::forms
 		Warning
 		static unrecognisedNotificationLogEntry(NotifyEventArgs args);
 
-	public:
-		template <typename Self, typename Other>
-			requires requires (Other& o) { o.ident(); }
-			&& (std::derived_from<Other, Window> || std::derived_from<Other, UnmanagedWindow>)
-		bool
-		operator==(this Self&& self, Other const& r) noexcept(noexcept(self.ident()) && noexcept(r.ident())) {
-			return self.ident() == r.ident();
-		}
 		// o~=~-~=~-~=~-~=~-~=~-~=~-~=~o Observer Methods & Operators o~-~=~-~=~-~=~-~=~-~=~-~=~-~o
 	public:
 		using base::active;
@@ -1667,7 +1659,20 @@ namespace core::meta
 // o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-o Non-member Methods o-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
 
 // o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~o Global Functions o~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
-
+namespace core::meta
+{
+	template <typename W>
+	concept AnyWindowWithIdent = (std::derived_from<W, forms::Window> || std::derived_from<W, forms::UnmanagedWindow>)
+	                          && requires (W& w) { w.ident(); };
+}
+namespace core::forms
+{
+	template <meta::AnyWindowWithIdent First, meta::AnyWindowWithIdent Second>
+	bool
+	operator==(First& lhs, Second& rhs) noexcept(noexcept(lhs.ident()) && noexcept(rhs.ident())) {
+		return lhs.ident() == rhs.ident();
+	}
+}
 // o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=-~o Test Code o~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
 
 // o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=-o End of File o-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
