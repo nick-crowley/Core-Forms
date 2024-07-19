@@ -1174,7 +1174,7 @@ namespace core::forms
 			else
 				win::ThrowingHResult hr = ::CreateStdAccessibleObject(this->handle(), args.Flags, IID_IAccessible, std::out_ptr(accessible, adopt));
 
-			com::shared_ptr<::IAccessible> decorator = com::make_shared<::IAccessible,Accessible>(*this,accessible);
+			com::shared_ptr<::IAccessible> decorator = com::make_shared<Accessible>(*this,accessible);
 			return ::LresultFromObject(IID_IAccessible, args.Flags, decorator);
 		}
 
