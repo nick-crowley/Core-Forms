@@ -234,6 +234,11 @@ namespace core::forms
 				return buffer;
 			}
 		}
+		
+		size_t
+		textLength() const {
+			return ::GetWindowTextLengthW(this->handle());
+		}
 
 		uint32_t
 		tid() const {
