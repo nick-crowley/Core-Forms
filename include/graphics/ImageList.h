@@ -27,7 +27,7 @@
 #pragma once
 // o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o Header Files o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
 #include "library/core.Forms.h"
-#include "com/ComMethod.h"
+#include "com/Method.h"
 #include "com/Annotations.h"
 #include "com/SharedPtr.h"
 #include "graphics/Graphics.h"
@@ -62,22 +62,22 @@ namespace core::forms
 			com::shared_ptr<interface_type> Object;
 
 		public:
-			com::ComMethod<&interface_type::Add,1>               add{*this->Object};
-			com::ComMethod<&interface_type::Draw>                draw{*this->Object};
-			com::ComMethod<&interface_type::GetBkColor,1>        getBkColour{*this->Object};
-			com::ComMethod<&interface_type::GetIcon,1>           getIcon{*this->Object};
-			com::ComMethod<&interface_type::GetImageCount,1>     getImageCount{*this->Object};
-			com::ComMethod<&interface_type::GetImageInfo,1>      getImageInfo{*this->Object};
-			com::ComMethod<&interface_type::GetImageRect,1>      getImageRect{*this->Object};
-			com::ComMethod<&interface_type::GetIconSize,2>       getIconSize{*this->Object};
-			com::ComMethod<&interface_type::GetOverlayImage,1>   getOverlayImage{*this->Object};
-			com::ComMethod<&interface_type::Initialize>          initialize{*this->Object};
-			com::ComMethod<&interface_type::Remove>              remove{*this->Object};
-			com::ComMethod<&interface_type::ReplaceIcon,1>       replaceIcon{*this->Object};
-			com::ComMethod<&interface_type::SetBkColor,1>        setBkColour{*this->Object};
-			com::ComMethod<&interface_type::SetIconSize>         setIconSize{*this->Object};
-			com::ComMethod<&interface_type::SetImageCount>       setImageCount{*this->Object};
-			com::ComMethod<&interface_type::SetOverlayImage>     setOverlayImage{*this->Object};
+			com::Method<&interface_type::Add,1>               add{*this->Object};
+			com::Method<&interface_type::Draw>                draw{*this->Object};
+			com::Method<&interface_type::GetBkColor,1>        getBkColour{*this->Object};
+			com::Method<&interface_type::GetIcon,1>           getIcon{*this->Object};
+			com::Method<&interface_type::GetImageCount,1>     getImageCount{*this->Object};
+			com::Method<&interface_type::GetImageInfo,1>      getImageInfo{*this->Object};
+			com::Method<&interface_type::GetImageRect,1>      getImageRect{*this->Object};
+			com::Method<&interface_type::GetIconSize,2>       getIconSize{*this->Object};
+			com::Method<&interface_type::GetOverlayImage,1>   getOverlayImage{*this->Object};
+			com::Method<&interface_type::Initialize>          initialize{*this->Object};
+			com::Method<&interface_type::Remove>              remove{*this->Object};
+			com::Method<&interface_type::ReplaceIcon,1>       replaceIcon{*this->Object};
+			com::Method<&interface_type::SetBkColor,1>        setBkColour{*this->Object};
+			com::Method<&interface_type::SetIconSize>         setIconSize{*this->Object};
+			com::Method<&interface_type::SetImageCount>       setImageCount{*this->Object};
+			com::Method<&interface_type::SetOverlayImage>     setOverlayImage{*this->Object};
 
 		public:
 			explicit
