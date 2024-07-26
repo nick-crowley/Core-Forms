@@ -933,6 +933,7 @@ namespace core::forms
 		using base::style;
 		using base::systemMenu;
 		using base::text;
+		using base::textEmpty;
 		using base::textLength;
 		using base::visible;
 		using base::wndcls;

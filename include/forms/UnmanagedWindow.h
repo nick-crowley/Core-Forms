@@ -235,6 +235,11 @@ namespace core::forms
 			}
 		}
 		
+		bool
+		textEmpty() const {
+			return this->textLength() == 0;
+		}
+
 		size_t
 		textLength() const {
 			return ::GetWindowTextLengthW(this->handle());
