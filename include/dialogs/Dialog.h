@@ -458,6 +458,7 @@ namespace core::forms
 
 	public:
 		InitDialogEvent		Initialized;
+		LoadTemplateEvent   Loaded;
 		// o~=~-~=~-~=~-~=~-~=~-~=~-~=~-o Construction & Destruction o=~-~=~-~=~-~=~-~=~-~=~-~=~-~o
 	protected:
 		Dialog(win::ResourceId resource, EarlyBoundControlCollection controls = {})
@@ -657,8 +658,17 @@ namespace core::forms
 		}
 	
 		void
-		virtual onLoadDialog(LoadDialogEventArgs args)
+		virtual onLoadDialog(LoadTemplateEventArgs args)
 		{
+			// Set controls to owner-draw
+			for (auto& item : args.Template.Controls)
+			{
+				switch (item.kind()) {
+				case CommonControl::Button:  // Button meaning Button or CheckBox or RadioButton or GroupBox
+				case CommonControl::Static:
+					item.setOwnerDraw();
+				}
+			}
 		}
 	
 		Response 
@@ -915,6 +925,7 @@ namespace core::forms
 
 			// Offer derived classes opportunity to modify the template
 			this->onLoadDialog(customTemplate);
+			this->Loaded.raise(*this, LoadTemplateEventArgs{customTemplate});
 			
 			// Aggregate all template customizations into a new template resource
 			return DialogTemplateWriter{}.writeTemplate(customTemplate);
