@@ -1348,7 +1348,7 @@ namespace core::forms
 		Response
 		offerMessage(::UINT message, ::WPARAM wParam, ::LPARAM lParam) 
 		{
-			auto const _ = this->Debug.setTemporaryState(
+			auto const unnamed = this->Debug.setTemporaryState(
 				{ProcessingState::MessageProcessing, Window::MessageDatabase.name(message)}
 			);
 			return this->onOfferMessage(message, wParam, lParam);
@@ -1477,7 +1477,7 @@ namespace core::forms
 		//! @brief	Reflect WM_COMMAND notification back to sender
 		Response
 		offerNotification(::UINT notification) {
-			auto const _ = this->Debug.setTemporaryState(
+			auto const unnamed = this->Debug.setTemporaryState(
 				{ProcessingState::NotificationProcessing, this->notificationName(notification)}
 			);
 			return this->onOfferNotification(notification);
@@ -1486,7 +1486,7 @@ namespace core::forms
 		//! @brief	Reflect WM_NOTIFY notification back to sender
 		Response
 		offerNotification(NotifyEventArgs args) {
-			auto const _ = this->Debug.setTemporaryState(
+			auto const unnamed = this->Debug.setTemporaryState(
 				{ProcessingState::NotificationProcessing, this->notificationName(args.Code)}
 			);
 			return this->onOfferNotification(args);
@@ -1510,7 +1510,7 @@ namespace core::forms
 		//! @brief	Notify arbitrary set of listeners for this message
 		void
 		raiseMessageEvent(::UINT message, ::WPARAM wParam, ::LPARAM lParam) {
-			auto const _ = this->Debug.setTemporaryState(
+			auto const unnamed = this->Debug.setTemporaryState(
 				{ProcessingState::EventProcessing, Window::MessageDatabase.name(message)}
 			);
 			this->onRaiseMessageEvent(message, wParam, lParam);
@@ -1582,7 +1582,7 @@ namespace core::forms
 		//! @brief	Pass an unhandled message to a different window procedure (eg. system default)
 		::LRESULT 
 		routeUnhandled(::UINT message, ::WPARAM wParam, ::LPARAM lParam) {
-			auto const _ = this->Debug.setTemporaryState(
+			auto const unnamed = this->Debug.setTemporaryState(
 				{ProcessingState::DefaultProcessing, Window::MessageDatabase.name(message)}
 			);
 			return this->onRouteUnhandled(message, wParam, lParam);
