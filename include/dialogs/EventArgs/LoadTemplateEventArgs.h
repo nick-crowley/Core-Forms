@@ -42,17 +42,20 @@ namespace core::forms
 // o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-o Class Declarations o-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
 namespace core::forms
 {
-	class LoadDialogEventArgs 
+	class LoadTemplateEventArgs 
 	{
 	public:
 		DialogTemplate&  Template;
 
 	public:
 		implicit
-		LoadDialogEventArgs(DialogTemplate& dlg) 
+		LoadTemplateEventArgs(DialogTemplate& dlg) 
 		  : Template{dlg}
 		{}
 	};
+	
+	using LoadTemplateDelegate = Delegate<void (Window&,LoadTemplateEventArgs)>;
+	using LoadTemplateEvent = ObservableEvent<LoadTemplateDelegate>;
 }	// namespace core::forms
 // o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-o Non-member Methods o-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
 
