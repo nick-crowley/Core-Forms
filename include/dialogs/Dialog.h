@@ -292,26 +292,6 @@ namespace core::forms
 			        && (nstd::ConvertibleToAnyOf<Elements, forms::Control const*, EarlyBoundControlCollection const*>)  
 			            || meta::HasAllControls<std::remove_const_t<std::remove_pointer_t<Elements>>>));
 
-			struct count_impl
-			{
-				size_t constexpr
-				static count(forms::Control const*) {
-					return 1;
-				}
-				
-				size_t constexpr
-				static count(EarlyBoundControlCollection const* c) {
-					return c->size();
-				}
-				
-				template <meta::HasAllControls Collection>
-				size_t constexpr
-				static count(Collection const* c) {
-					auto allControls = const_cast<Collection*>(c)->allControls();
-					return allControls.size();	
-				}
-			};
-
 			struct flatten_impl
 			{
 				auto constexpr
@@ -367,13 +347,6 @@ namespace core::forms
 			);
 			// o~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=o Static Methods o-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
 		protected:
-			template <typename... Elements>
-				requires ControlOrCollectionPointers<Elements...>
-			size_t constexpr
-			static count(Elements... r) {
-				return (type::count_impl::count(r) + ...);
-			}
-
 			template <typename... Elements>
 				requires nstd::AtLeastOneType<Elements...> && ControlOrCollectionPointers<Elements...>
 			std::vector<Control*> constexpr
@@ -976,13 +949,6 @@ namespace core::forms::testing
 		       three = nullptr,
 		       four = nullptr;
 
-		//! @test  Verify @c Dialog::EarlyBoundControlCollection::count() measures an individual argument correctly
-		static_assert(EarlyBoundControlCollection::count(one) == 1);
-		
-		//! @test  Verify @c Dialog::EarlyBoundControlCollection::count() measures multiple individual arguments correctly
-		static_assert(EarlyBoundControlCollection::count(one, two) == 2);
-		static_assert(EarlyBoundControlCollection::count(one, two, three) == 3);
-		
 		//! @test  Verify @c Dialog::EarlyBoundControlCollection::flatten() flattens individual elements into correctly sized array
 		static_assert(EarlyBoundControlCollection::flatten(one) == std::vector{one});
 		static_assert(EarlyBoundControlCollection::flatten(one, two) == std::vector{one, two});
