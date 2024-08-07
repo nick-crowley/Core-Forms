@@ -29,7 +29,7 @@
 #include "library/core.Forms.h"
 #include "controls/PanelControl.h"
 #include "controls/LabelControl.h"
-#include "dialogs/Dialog.h"
+#include "dialogs/EarlyBoundControlCollection.h"
 // o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o Name Imports o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
 
 // o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o Forward Declarations o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
@@ -58,9 +58,9 @@ namespace core::forms
 		{}
 
 	public:
-		Dialog::EarlyBoundControlCollection
+		forms::EarlyBoundControlCollection
 		allControls() /* mutable */ {
-			return Dialog::EarlyBoundControlCollection{&this->Value, &this->Label};
+			return forms::EarlyBoundControlCollection{&this->Value, &this->Label};
 		};
 	};
 }

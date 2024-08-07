@@ -59,9 +59,9 @@ namespace core::forms
 		{}
 
 	public:
-		Dialog::EarlyBoundControlCollection
+		forms::EarlyBoundControlCollection
 		allControls() /* mutable */ {
-			return Dialog::EarlyBoundControlCollection{&this->Value, &this->Label, &this->ValidityLabel};
+			return forms::EarlyBoundControlCollection{&this->Value, &this->Label, &this->ValidityLabel};
 		};
 	};
 }

@@ -32,6 +32,7 @@
 #include "dialogs/DialogEventArgs.h"
 #include "dialogs/DialogTemplateReader.h"
 #include "dialogs/DialogTemplateWriter.h"
+#include "dialogs/EarlyBoundControlCollection.h"
 #include "forms/ClassId.h"
 #include "forms/Window.h"
 // o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o Name Imports o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
@@ -275,111 +276,6 @@ namespace core::forms
 		};
 
 	public:
-		//! @brief	Temporary storage for controls of _derived_ classes 
-		//! 
-		//! @remarks These are passed to this class prior to their constructors being executed so
-		//!  they cannot be used immediately (but they can be stored)
-		class EarlyBoundControlCollection
-		{
-			// o~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-o Types & Constants o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
-		private:
-			using ControlAddressCollection = std::vector<Control*>;
-			using type = EarlyBoundControlCollection;
-
-			template <typename... Elements>
-			bool constexpr
-			static ControlOrCollectionPointers = (... && (std::is_pointer_v<Elements> 
-			        && (nstd::ConvertibleToAnyOf<Elements, forms::Control const*, EarlyBoundControlCollection const*>)  
-			            || meta::HasAllControls<std::remove_const_t<std::remove_pointer_t<Elements>>>));
-
-			struct flatten_impl
-			{
-				auto constexpr
-				static flatten(Control const* c) {
-					return views::single(const_cast<Control*>(c));
-				}
-			
-				auto constexpr
-				static flatten(EarlyBoundControlCollection const* c) {
-					return views::all(*c);
-				}
-					
-				template <meta::HasAllControls Collection>
-				auto constexpr
-				static flatten(Collection const* c) {
-					return views::all(const_cast<Collection*>(c)->allControls());
-				}
-			};
-
-		public:
-			using const_iterator = ControlAddressCollection::const_iterator;
-			using iterator = ControlAddressCollection::iterator;
-			using value_type = ControlAddressCollection::value_type;
-			using reference = ControlAddressCollection::reference;
-			using const_reference = ControlAddressCollection::const_reference;
-			using size_type = ControlAddressCollection::size_type;
-			// o~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=o Representation o-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
-		private:
-			ControlAddressCollection  Controls;
-			// o~-~=~-~=~-~=~-~=~-~=~-~=~-o Construction & Destruction o=~-~=~-~=~-~=~-~=~-~=~-~=~o
-		public:
-			template <nstd::InputRangeConvertibleTo<Control*> ControlPointerInputRange>
-			explicit constexpr
-			EarlyBoundControlCollection(ControlPointerInputRange* controls)
-				: Controls(std::from_range, *controls)
-			{}
-			
-			explicit constexpr
-			EarlyBoundControlCollection(Control* c)
-				: Controls(std::from_range, views::single(c))
-			{}
-
-			template <typename... Elements>
-				requires (sizeof...(Elements) >= 2) && type::ControlOrCollectionPointers<Elements...>
-			explicit constexpr
-			EarlyBoundControlCollection(Elements... controlsOrContainers)
-				: Controls(std::from_range, type::flatten(std::forward<Elements>(controlsOrContainers)...))
-			{}
-			// o~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o Copy & Move Semantics o-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
-		public:
-			satisfies(EarlyBoundControlCollection,
-				constexpr IsSemiRegular
-			);
-			// o~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=o Static Methods o-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
-		protected:
-			template <typename... Elements>
-				requires nstd::AtLeastOneType<Elements...> && ControlOrCollectionPointers<Elements...>
-			std::vector<Control*> constexpr
-			static flatten(Elements... controlsOrContainers)
-			{
-				std::vector<Control*> controls;
-				(controls.append_range(type::flatten_impl::flatten(controlsOrContainers)) , ...);
-				return controls;
-			}
-			// o~-~=~-~=~-~=~-~=~-~=~-~=~o Observer Methods & Operators o~-~=~-~=~-~=~-~=~-~=~-~=~o
-		public:
-			const_iterator constexpr
-			begin() const noexcept {
-				return this->Controls.begin(); 
-			}
-
-			const_iterator constexpr
-			end() const noexcept {
-				return this->Controls.end(); 
-			}
-
-			size_type constexpr
-			size() const noexcept {
-				return this->Controls.size();  
-			}
-
-			ControlDictionary
-			to_dictionary() const {
-				return ControlDictionary{this->Controls};
-			}
-			// o~-~=~-~=~-~=~-~=~-~=~-~=~-o Mutator Methods & Operators o~-~=~-~=~-~=~-~=~-~=~-~=~o
-		};
-
 		class FormsExport DialogWindowClass : public forms::WindowClass {
 			// o~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-o Types & Constants o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
 		public:
@@ -941,7 +837,7 @@ namespace core::forms
 // o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=-~o Test Code o~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
 namespace core::forms::testing
 {
-	struct EarlyBoundControlCollectionSpy : Dialog::EarlyBoundControlCollection
+	struct EarlyBoundControlCollectionSpy : EarlyBoundControlCollection
 	{
 		nstd::return_t<Control*> constexpr
 		static one = nullptr,
