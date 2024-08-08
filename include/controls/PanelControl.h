@@ -49,6 +49,14 @@ namespace core::forms
 			for (auto* ctrl : self.allControls())
 				ctrl->anchors(newAnchors);
 		}
+		
+		template <typename Self>
+			requires meta::HasAllControls<std::remove_cvref_t<Self>>
+		void
+		enable(this Self&& self, bool newState) {
+			for (auto* ctrl : self.allControls())
+				ctrl->enable(newState);
+		}
 
 		template <typename Self>
 			requires meta::HasAllControls<std::remove_cvref_t<Self>>
