@@ -42,6 +42,8 @@
 #include "controls/ListBoxControl.h"
 #include "controls/ListViewControl.h"
 #include "controls/ProgressBarControl.h"
+#include "controls/ControlGrouping.h"
+#include "controls/ValidatedControlTriplet.h"
 #include "win/SharedLibrary.h"
 #include "com/Version.h"
 // o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o Name Imports o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
