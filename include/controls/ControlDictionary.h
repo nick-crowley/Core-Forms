@@ -63,10 +63,8 @@ namespace core::forms
 		// o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o Copy & Move Semantics o-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~o
 	public:
 		satisfies(ControlDictionary,
-			IsDefaultConstructible,
-			IsCopyable,
-			IsMovable,
-			//IsEqualityComparable,
+			IsSemiRegular,
+			NotEqualityComparable,
 			NotSortable
 		);
 		// o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=o Static Methods o-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~o
