@@ -69,7 +69,7 @@ namespace core::forms
 		  : Handle{std::move(ThrowIfEmpty(bmp))},
 			Depth{ColourDepth::bpp1}
 		{
-			if (::BITMAP info{}; !::GetObjectW(*bmp, sizeof(info), &info))
+			if (::BITMAP info{}; !::GetObjectW(*this->Handle, sizeof(info), &info))
 				win::LastError{}.throwAlways("GetObject() failed");
 			else {
 				this->Dimensions = {info.bmWidth,info.bmHeight};
