@@ -39,11 +39,11 @@ namespace core::com
 {
 	template <>
 	shared_ptr<::IImageList>
-	inline make_shared<::IImageList,CLSID_ImageList>(DWORD /*context*/);
+	inline make_shared<CLSID_ImageList,::IImageList>(DWORD /*context*/);
 	
 	template <>
 	shared_ptr<::IImageList2>
-	inline make_shared<::IImageList2,CLSID_ImageList>(DWORD /*context*/);
+	inline make_shared<CLSID_ImageList,::IImageList2>(DWORD /*context*/);
 }
 // o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~o Macro Definitions o-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
 
@@ -91,7 +91,7 @@ namespace core::forms
 
 	public:
 		ImageList(Size imageSize, unsigned capacity, std::optional<unsigned> growCount = nullopt)
-		  : Impl{com::make_shared<::IImageList2,CLSID_ImageList>(CLSCTX_INPROC_SERVER)}
+		  : Impl{com::make_shared<CLSID_ImageList,::IImageList2>(CLSCTX_INPROC_SERVER)}
 		{
 			this->Impl.initialize(imageSize.Width, imageSize.Height, ILC_COLOR32|ILC_MASK, capacity, growCount.value_or(0));
 		}
@@ -235,7 +235,7 @@ namespace core::com
 {
 	template <>
 	shared_ptr<::IImageList>
-	inline make_shared<::IImageList,CLSID_ImageList>(DWORD /*context*/)
+	inline make_shared<CLSID_ImageList,::IImageList>(DWORD /*context*/)
 	{
 		// Since @c CLSID_ImageList isn't really registered we must use ::ImageList_CoCreateInstance()
 		//  instead of ::CoCreateInstance() 
@@ -246,7 +246,7 @@ namespace core::com
 	
 	template <>
 	shared_ptr<::IImageList2>
-	inline make_shared<::IImageList2,CLSID_ImageList>(DWORD /*context*/)
+	inline make_shared<CLSID_ImageList,::IImageList2>(DWORD /*context*/)
 	{
 		shared_ptr<::IImageList2> object;
 		win::ThrowingHResult hr = ::ImageList_CoCreateInstance(CLSID_ImageList, nullptr, IID_IImageList2, std::out_ptr(object,adopt));
