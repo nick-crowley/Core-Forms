@@ -493,8 +493,26 @@ namespace core::forms
 				{rc.Right, rc.Top,    getRed16(right), getGreen16(right), getBlue16(right), win::Unused<COLOR16> },
 				{rc.Right, rc.Bottom, getRed16(right), getGreen16(right), getBlue16(right), win::Unused<COLOR16> }
 			};
-			::GRADIENT_RECT indexes[] { 1, 3 };
-			if (!::GradientFill(this->handle(), points, 4, indexes, 1, GRADIENT_FILL_RECT_H))
+			::GRADIENT_RECT indexes { 1, 3 };
+			if (!::GradientFill(this->handle(), points, 4, &indexes, 1, GRADIENT_FILL_RECT_H))
+				win::LastError{}.throwAlways("GradientFill() failed");
+		}
+	
+		//!	@brief	Shade a rectangle using any four colours
+		void
+		shadeRect(Rect const& rc, Colour btmLeft, Colour topLeft, Colour topRight, Colour btmRight) const {
+			auto constexpr getRed16   = [](Colour c) { return static_cast<COLOR16>((std::to_underlying(c) << 8) & 0xffFF); };
+			auto constexpr getGreen16 = [](Colour c) { return static_cast<COLOR16>((std::to_underlying(c) << 0) & 0xff00); };
+			auto constexpr getBlue16  = [](Colour c) { return static_cast<COLOR16>((std::to_underlying(c) >> 8) & 0xff00); };
+
+			::TRIVERTEX points[] {
+				{rc.Left,  rc.Bottom, getRed16(btmLeft) , getGreen16(btmLeft) , getBlue16(btmLeft) , win::Unused<COLOR16> },
+				{rc.Left,  rc.Top,    getRed16(topLeft) , getGreen16(topLeft) , getBlue16(topLeft) , win::Unused<COLOR16> },
+				{rc.Right, rc.Top,    getRed16(topRight), getGreen16(topRight), getBlue16(topRight), win::Unused<COLOR16> },
+				{rc.Right, rc.Bottom, getRed16(btmRight), getGreen16(btmRight), getBlue16(btmRight), win::Unused<COLOR16> }
+			};
+			::GRADIENT_TRIANGLE indexes[] {{ 0, 1, 2 }, { 0, 3, 2 }};
+			if (!::GradientFill(this->handle(), points, 4, indexes, 2, GRADIENT_FILL_TRIANGLE))
 				win::LastError{}.throwAlways("GradientFill() failed");
 		}
 	
