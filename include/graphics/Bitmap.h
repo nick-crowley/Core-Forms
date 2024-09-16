@@ -32,6 +32,7 @@
 #include "filesystem/MemoryStream.h"
 #include "filesystem/BinaryReader.h"
 #include "filesystem/BinaryWriter.h"
+#include "filesystem/FileStream.h"
 #include "system/SharedHandle.h"
 #include "win/Module.h"
 // o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o Name Imports o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
@@ -96,18 +97,11 @@ namespace core::forms
 		
 		Bitmap
 		static load(std::wstring_view path, Size dimensions, ColourDepth depth) 
+		Bitmap
+		static load(std::wstring_view path) 
 		{
 			ThrowIfEmpty(path);
-
-			if (auto const bitmap = (::HBITMAP)::LoadImageW(nullptr, path.data(), 
-														    IMAGE_BITMAP, 
-														    dimensions.Width, dimensions.Height, 
-														    LR_LOADFROMFILE); !bitmap) {
-				win::LastError err;
-				err.throwAlways("LoadImage({}) failed", to_utf8(path));
-			}
-			else 
-				return Bitmap{SharedBitmap{bitmap}, dimensions, depth};
+			return Bitmap::load(filesystem::FileStream::readAllBytes(path));
 		}
 		
 		Bitmap
@@ -136,7 +130,7 @@ namespace core::forms
 			// Read uncompressed 24/32-bit image header
 			::BITMAPINFOHEADER const imageHeader = input.read<::BITMAPINFOHEADER>();
 			ThrowIf(bytes, imageHeader.biBitCount < 24);
-			//ThrowIfNot(bytes, imageHeader.biCompression == BI_RGB);
+			ThrowIfNot(bytes, imageHeader.biCompression == BI_BITFIELDS || imageHeader.biCompression == BI_RGB);
 			ThrowIfNot(bytes, imageHeader.biSize == sizeof(::BITMAPINFOHEADER)
 			               || imageHeader.biSize == sizeof(::BITMAPV4HEADER)
 			               || imageHeader.biSize == sizeof(::BITMAPV5HEADER));
@@ -149,20 +143,33 @@ namespace core::forms
 			filesystem::MemoryStream outputStream{std::span{pixelData}};
 			filesystem::BinaryWriter output{outputStream};
 			
-			// [32-bit] Copy the pixel data; pre-multiply alpha
+			// Seek to the first/last line
 			inputStream.seek(filesystem::Origin::Begin, fileHeader.bfOffBits);
-			if (imageHeader.biBitCount == 32) {
-				for (auto idx = 0; idx < numPixels; ++idx) {
-					auto rgb = input.read<::RGBQUAD>();
-					rgb.rgbRed = rgb.rgbRed*rgb.rgbReserved / 0xff;
-					rgb.rgbBlue = rgb.rgbBlue*rgb.rgbReserved / 0xff;
-					rgb.rgbGreen = rgb.rgbGreen*rgb.rgbReserved / 0xff;
-					output.write(rgb);
-				}
+			bool const bottomUpDib = imageHeader.biHeight > 0;
+			std::ptrdiff_t const lineLength = imageHeader.biWidth * pixelSize;
+			if (bottomUpDib)
+				inputStream.seek(filesystem::Origin::Current, std::abs(imageHeader.biHeight) * lineLength);
+
+			for (size_t idxLine = 0; idxLine < std::abs(imageHeader.biHeight); ++idxLine) {
+				if (bottomUpDib)
+					inputStream.seek(filesystem::Origin::Current, -lineLength);
+
+				// [32-bit] Pre-multiply alpha
+				if (imageHeader.biBitCount == 32) 
+					for (size_t x = 0; x < imageHeader.biWidth; ++x) {
+						auto rgb = input.read<::RGBQUAD>();
+						rgb.rgbRed = rgb.rgbRed*rgb.rgbReserved / 0xff;
+						rgb.rgbBlue = rgb.rgbBlue*rgb.rgbReserved / 0xff;
+						rgb.rgbGreen = rgb.rgbGreen*rgb.rgbReserved / 0xff;
+						output.write(rgb);
+					}
+				// [24-bit] Just copy the pixel data
+				else for (size_t x = 0; x < imageHeader.biWidth; ++x)
+					output.write<::RGBTRIPLE>(input.read<::RGBTRIPLE>(numPixels));
+
+				if (bottomUpDib)
+					inputStream.seek(filesystem::Origin::Current, -lineLength);
 			}
-			// [24-bit] Just copy the pixel data
-			else 
-				output.write<::RGBTRIPLE>(input.read<::RGBTRIPLE>(numPixels));
 
 			// Create device-dependent bitmap
 			auto const depth = static_cast<ColourDepth>(imageHeader.biBitCount);
