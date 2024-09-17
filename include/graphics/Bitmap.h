@@ -196,7 +196,7 @@ namespace core::forms
 		Rect
 		rect() const
 		{
-			return Rect{{0,0}, this->Dimensions};
+			return Rect{this->Dimensions};
 		}
 
 		Size

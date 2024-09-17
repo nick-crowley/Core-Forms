@@ -105,6 +105,12 @@ namespace core::forms
 												pt.X+(sz.Width/2), pt.Y+(sz.Height/2)}; break;
 			}
 		}
+		//! @brief	Construct from size
+		explicit constexpr
+		Rect(Size const& sz) noexcept
+		  : Right{sz.Width}, Bottom{sz.Height}
+		{
+		}
 	
 		//! @brief	Construct from Windows RECT (ie. LONG 4-tuple)
 		implicit constexpr
