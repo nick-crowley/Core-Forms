@@ -80,20 +80,29 @@ namespace core::forms
 		}
 	
 		//! @brief	Return scaled version of this border
+		template <nstd::RealNumber Factor>
 		Border constexpr
-		operator*(::LONG scale) const noexcept {
-			return Border{this->Left*scale, this->Top*scale, this->Right*scale, this->Bottom*scale};
+		operator*(Factor scale) const noexcept {
+			return Border{static_cast<::LONG>(this->Left * scale),
+			              static_cast<::LONG>(this->Top * scale),
+			              static_cast<::LONG>(this->Right * scale),
+			              static_cast<::LONG>(this->Bottom * scale)};
+		}
+
+		//! @brief	Return scaled version of this border
+		template <nstd::RealNumber Factor>
+		Border constexpr
+		friend operator*(Factor scale, Border const& r) noexcept {
+			return Border{static_cast<::LONG>(r.Left * scale),
+			              static_cast<::LONG>(r.Top * scale),
+			              static_cast<::LONG>(r.Right * scale),
+			              static_cast<::LONG>(r.Bottom * scale)};
 		}
 	};
 }
 // o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-o Non-member Methods o-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
 namespace core::forms
 {
-	Border constexpr
-	operator*(::LONG scale, Border const& b) noexcept {
-		return b * scale;
-	}
-	
 	Border const
 	inline Border::None;
 }
