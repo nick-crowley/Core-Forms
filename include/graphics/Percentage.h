@@ -93,6 +93,18 @@ namespace core::forms
 		{
 			return static_cast<Result>(this->Value * rhs / 100.0f);
 		}
+		
+		Percentage constexpr
+		operator*(Percentage const rhs) const
+		{
+			return Percentage(std::clamp(this->Value * rhs.Value / 100.0f, Percentage::MinValue, Percentage::MaxValue));
+		}
+		
+		Percentage constexpr
+		operator+(Percentage const rhs) const
+		{
+			return Percentage(std::clamp(this->Value + rhs.Value, Percentage::MinValue, Percentage::MaxValue));
+		}
 
 		bool
 		operator==(Percentage const& r) const {
