@@ -185,7 +185,13 @@ namespace core::forms
 		size() const noexcept {
 			return {this->Right - this->Left, this->Bottom - this->Top};
 		}
-	
+
+		Rect constexpr
+		square() const noexcept {
+			auto const newEdge = std::min(this->width(), this->height());
+			return {this->topLeft(), Size{newEdge,newEdge}};
+		}
+
 		Point constexpr
 		topLeft() const noexcept {
 			return {this->Left, this->Top};
