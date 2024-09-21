@@ -159,6 +159,12 @@ namespace core::forms
 		}
 
 		void
+		blendBitmap(::HDC source, Rect const& src, Rect const& dest, Percentage opacity = Percentage::Max) const
+		{
+			this->copyBitmap(source, ColourDepth::bpp32, src, dest, opacity);
+		}
+		
+		void
 		copyBitmap(::HDC source, Rect const& dest, RasterOp op = RasterOp::SrcCopy) const
 		{
 			if (!::BitBlt(this->handle(), 
@@ -205,7 +211,13 @@ namespace core::forms
 							  blend))
 				win::LastError{}.throwAlways("AlphaBlend() failed");
 		}
-		
+
+		void
+		fadeBitmap(::HDC source, Rect const& src, Rect const& dest, Percentage opacity) const
+		{
+			this->copyBitmap(source, ColourDepth::bpp24, src, dest, opacity);
+		}
+	
 		//! @brief  Draws a partial ellipse
 		void
 		drawArc(Rect const& ellipse, Point const& from, Point const& to) {
