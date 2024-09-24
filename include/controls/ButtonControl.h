@@ -154,6 +154,11 @@ namespace core::forms
 		virtual role() const noexcept override {
 			return WindowRole::PushButton;
 		}
+		
+		nstd::bitset<ButtonState>
+		state() const noexcept {
+			return static_cast<ButtonState>(this->send<BM_GETSTATE>(0,0));
+		}
 
 		ButtonWindowClass::const_reference 
 		virtual wndcls() const override {
@@ -161,12 +166,6 @@ namespace core::forms
 			return wc;
 		}
 		// o~=~-~=~-~=~-~=~-~=~-~=~-~=~-o Mutator Methods & Operators o~-~=~-~=~-~=~-~=~-~=~-~=~-~o
-	public:
-		nstd::bitset<ButtonState>
-		state() const noexcept {
-			return static_cast<ButtonState>(this->send<BM_GETSTATE>(0,0));
-		}
-
 	protected:
 		gsl::czstring
 		virtual notificationName(::UINT notification) override {
