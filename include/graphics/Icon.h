@@ -80,7 +80,7 @@ namespace core::forms
 														IMAGE_ICON, 
 														dimensions.Width, dimensions.Height, 
 														LR_LOADFROMFILE|LR_LOADTRANSPARENT); !icon)
-				win::LastError{}.throwAlways("LoadImage({}) failed", to_utf8(path));
+				win::LastError{}.throwAlways("LoadImage({}) failed", toUtf8(path));
 			else
 				return Icon{SharedIcon{icon,&::DestroyIcon}, dimensions};
 		}

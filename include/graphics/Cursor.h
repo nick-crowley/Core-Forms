@@ -75,7 +75,7 @@ namespace core::forms
 			                                              IMAGE_CURSOR, 
 			                                              win::Unused<int>, win::Unused<int>,
 			                                              LR_DEFAULTSIZE|LR_SHARED); !icon)
-				win::LastError{}.throwAlways("LoadImage({}) failed", to_utf8(path));
+				win::LastError{}.throwAlways("LoadImage({}) failed", toUtf8(path));
 			else
 				return Cursor{SharedCursor{icon}};
 		}
