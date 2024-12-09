@@ -33,7 +33,7 @@
 #include "lookNfeel/ILookNFeelProvider.h"
 #include "core/ObservableEvent.h"
 #include "com/Variant.h"
-#include "forms/Accessible.h"
+#include "forms/AccessibleDecorator.h"
 #include "forms/BuiltInWindowMessages.h"
 #include "forms/Response.h"
 #include "forms/UnmanagedWindow.h"
@@ -143,7 +143,7 @@ namespace core::forms
 
 	protected:
 		//! @brief	Extends MSAA implementation to provide this window's _accessibility role_
-		class FormsExport Accessible : public AccessibleDecorator {
+		class FormsExport AccessibleWithCustomRole : public AccessibleDecorator {
 			// o~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-o Types & Constants o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
 		private:
 			using base = AccessibleDecorator;
@@ -152,13 +152,13 @@ namespace core::forms
 			Window&  Window;
 			// o~-~=~-~=~-~=~-~=~-~=~-~=~-o Construction & Destruction o=~-~=~-~=~-~=~-~=~-~=~-~=~o
 		public:
-			Accessible(forms::Window& wnd, com::shared_ptr<::IAccessible> impl) 
+			AccessibleWithCustomRole(forms::Window& wnd, com::shared_ptr<::IAccessible> impl) 
 			  : base{std::move(impl)}, 
 			    Window{wnd}
 			{}
 			// o~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o Copy & Move Semantics o-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
 		public:
-			satisfies(Accessible,
+			satisfies(AccessibleWithCustomRole,
 				NotCopyable,
 				NotEqualityComparable,
 				NotSortable
@@ -171,13 +171,19 @@ namespace core::forms
 		public:
 			::HRESULT
 			COMAPI get_accRole(::VARIANT child, com::out_t<::VARIANT> role) override {
-				
+#ifdef ORIGINAL_CUSTOM_ROLE_IMPL
+				//! @bug  This isn't what @p child indicates in @c IAccessible interfaces. @p child 
+				//!       is hardcoded [1..6] representing different components of a window.
 				if (!this->Window.Children.contains(com::variant{child}))
 					return E_INVALIDARG;
 
 				auto const r = this->Window.Children[com::variant{child}].role();
 				*role = com::variant{std::to_underlying(r)}.detach();
-				return S_OK;
+#endif
+				win::HResult const hr = base::get_accRole(child, role);
+				if (hr && holds_alternative<long>(com::variant{child}) && (long)com::variant{child} == 3)
+					*role = com::variant{this->Window.role()};
+				return hr;
 			}
 		};
 

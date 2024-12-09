@@ -41,17 +41,21 @@
 // o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-o Class Declarations o-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
 namespace core::forms
 {
+    //! @brief  Shared-ownership accessible object
+    using SharedAccessible = com::shared_ptr<::IAccessible>;
+
+	//! @brief  Decorates accessibility
 	class FormsExport AccessibleDecorator : public com::implements<::IAccessible,::IDispatch,::IUnknown> {
         // o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-o Types & Constants o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~o
     private:
 		using base = ::IAccessible;
         // o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=o Representation o-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~o
 	private:
-		com::shared_ptr<::IAccessible>  Impl;
+		SharedAccessible  Impl;
         // o~=~-~=~-~=~-~=~-~=~-~=~-~=~-o Construction & Destruction o=~-~=~-~=~-~=~-~=~-~=~-~=~-~o
 	public:
         explicit
-		AccessibleDecorator(com::shared_ptr<::IAccessible> impl) 
+		AccessibleDecorator(SharedAccessible impl) 
 			: Impl{std::move(ThrowIfEmpty(impl))}
 		{}
         // o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o Copy & Move Semantics o-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~o

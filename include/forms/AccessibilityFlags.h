@@ -159,6 +159,10 @@ namespace core::forms
 		Unavailable     = STATE_SYSTEM_UNAVAILABLE,       //!< The object is unavailable.
 	};
 }
+namespace core::meta 
+{
+	metadata bool Settings<bitwise_enum, forms::WindowState> = true;
+}
 // o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-o Class Declarations o-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
 
 // o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-o Non-member Methods o-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
