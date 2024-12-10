@@ -184,6 +184,8 @@ namespace core::forms
 
 		Response
 		virtual onOfferNotification(::UINT notification) override {
+			NotificationLoggingSentry<ButtonNotificationDictionary> unnamed{notification};
+
 			switch (notification) {
 			case BN_CLICKED:
 				this->Clicked.raise(*this);

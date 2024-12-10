@@ -93,6 +93,55 @@ namespace core::forms
 		using base = Window;
 
 		enum class FakeStyle : uint32_t { None, /*Placeholder for control-defined*/ };
+
+	protected:
+		//! @brief	Logging sentry customized for the re-entrant nature of window procedures
+		template <std::derived_from<forms::MessageDictionary> NotificationDictionary>
+		class FormsExport NotificationLoggingSentry {
+			// o~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-o Types & Constants o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
+		private:
+			using type = NotificationLoggingSentry<NotificationDictionary>;
+
+			NotificationDictionary const
+			inline static Dictionary;
+			// o~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=o Representation o-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
+		private:
+			std::string  Text;
+			// o~-~=~-~=~-~=~-~=~-~=~-~=~-o Construction & Destruction o=~-~=~-~=~-~=~-~=~-~=~-~=~o
+		public:
+			NotificationLoggingSentry(::UINT message, const char* func = __builtin_FUNCTION()) {
+				using namespace std::literals;
+				this->Text = func + " : Processing "s + type::Dictionary.at(message) + " ";
+			}
+
+			~NotificationLoggingSentry() {
+				cdebugger << this->Text << std::endl;
+			}
+			// o~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o Copy & Move Semantics o-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
+		public:
+			satisfies(NotificationLoggingSentry,
+				NotCopyable,
+				NotEqualityComparable,
+				NotSortable
+			);
+			// o~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=o Static Methods o-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
+
+			// o~-~=~-~=~-~=~-~=~-~=~-~=~o Observer Methods & Operators o~-~=~-~=~-~=~-~=~-~=~-~=~o
+
+			// o~-~=~-~=~-~=~-~=~-~=~-~=~-o Mutator Methods & Operators o~-~=~-~=~-~=~-~=~-~=~-~=~o
+		public:
+			/*void 
+			setResult(Response::RoutingStatus status, ::LRESULT val) { 
+				this->Text += (status == Response::Handled ? "Handled" : "Unhandled");
+				this->Text += (" (" + to_hexString(val) + ")");
+			}*/
+
+			/*void 
+			setException(const std::exception& e) { 
+				using namespace std::literals;
+				this->Text += (" (ERROR: "s + e.what() + ')');
+			}*/
+		};
 		// o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=o Representation o-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~o
 	private:
 		uint16_t const  Ident;
