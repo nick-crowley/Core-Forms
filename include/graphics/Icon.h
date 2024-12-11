@@ -98,18 +98,18 @@ namespace core::forms
 		}
 		// o~=~-~=~-~=~-~=~-~=~-~=~-~=~o Observer Methods & Operators o~-~=~-~=~-~=~-~=~-~=~-~=~-~o
 	public:
+		Rect
+		area() const
+		{
+			return Rect{{0,0}, this->Dimensions};
+		}
+
 		SharedIcon
 		handle() const
 		{
 			return this->Handle;
 		}
 	
-		Rect
-		rect() const
-		{
-			return Rect{{0,0}, this->Dimensions};
-		}
-
 		Size
 		size() const
 		{

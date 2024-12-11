@@ -181,6 +181,12 @@ namespace core::forms
 		}
 		// o~=~-~=~-~=~-~=~-~=~-~=~-~=~o Observer Methods & Operators o~-~=~-~=~-~=~-~=~-~=~-~=~-~o
 	public:
+		Rect
+		area() const
+		{
+			return Rect{this->Dimensions};
+		}
+
 		ColourDepth
 		depth() const
 		{
@@ -193,12 +199,6 @@ namespace core::forms
 			return this->Handle;
 		}
 	
-		Rect
-		rect() const
-		{
-			return Rect{this->Dimensions};
-		}
-
 		Size
 		size() const
 		{
