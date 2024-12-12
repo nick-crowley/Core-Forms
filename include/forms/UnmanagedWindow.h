@@ -70,6 +70,11 @@ namespace core::forms
 			IsPolymorphic
 		);
 		// o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=o Static Methods o-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~o
+	public:
+		UnmanagedWindow
+		static fromPoint(Point pt) {
+			return UnmanagedWindow{::WindowFromPoint({pt.X,pt.Y})};
+		}
 	
 		// o~=~-~=~-~=~-~=~-~=~-~=~-~=~o Observer Methods & Operators o~-~=~-~=~-~=~-~=~-~=~-~=~-~o
 	public:
