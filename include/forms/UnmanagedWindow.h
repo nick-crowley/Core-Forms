@@ -76,6 +76,10 @@ namespace core::forms
 			return UnmanagedWindow{::WindowFromPoint({pt.X,pt.Y})};
 		}
 	
+		UnmanagedWindow
+		static fromTitle(std::wstring wstr) {
+			return UnmanagedWindow{::FindWindowW(nullptr, wstr.c_str())};
+		}
 		// o~=~-~=~-~=~-~=~-~=~-~=~-~=~o Observer Methods & Operators o~-~=~-~=~-~=~-~=~-~=~-~=~-~o
 	public:
 		bool
