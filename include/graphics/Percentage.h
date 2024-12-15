@@ -60,12 +60,8 @@ namespace core::forms
 	public:
 		template <nstd::RealNumber T>
 		explicit constexpr
-		Percentage(T v) : Value{static_cast<float>(v)}
+		Percentage(T v) : Value{std::clamp(static_cast<float>(v), Percentage::MinValue, Percentage::MaxValue)}
 		{
-			if (this->Value < Percentage::MinValue)
-				this->Value = Percentage::MinValue;
-			if (this->Value > Percentage::MaxValue)
-				this->Value = Percentage::MaxValue;
 		}
 		
 		template <nstd::RealNumber T>
@@ -94,16 +90,23 @@ namespace core::forms
 			return static_cast<Result>(this->Value * rhs / 100.0f);
 		}
 		
+		template <nstd::RealNumber Result> 
+		Result constexpr
+		friend operator*(Result const lhs, Percentage const rhs)
+		{
+			return static_cast<Result>(lhs * rhs.Value / 100.0f);
+		}
+		
 		Percentage constexpr
 		operator*(Percentage const rhs) const
 		{
-			return Percentage(std::clamp(this->Value * rhs.Value / 100.0f, Percentage::MinValue, Percentage::MaxValue));
+			return Percentage(this->Value * rhs.Value / 100.0f);
 		}
 		
 		Percentage constexpr
 		operator+(Percentage const rhs) const
 		{
-			return Percentage(std::clamp(this->Value + rhs.Value, Percentage::MinValue, Percentage::MaxValue));
+			return Percentage(this->Value + rhs.Value);
 		}
 
 		bool

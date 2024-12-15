@@ -27,6 +27,7 @@
 #pragma once
 // o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o Header Files o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
 #include "library/core.Forms.h"
+#include "graphics/Percentage.h"
 // o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o Name Imports o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
 
 // o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o Forward Declarations o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
@@ -196,7 +197,7 @@ namespace core
 namespace core::forms
 {
 	using AnyColour = std::variant<Colour,SystemColour,meta::transparent_t>;
-    
+
     char unsigned constexpr
     inline getRed(Colour c) noexcept {
         return static_cast<char unsigned>((std::to_underlying(c) >> 0) & 0xff);
@@ -216,7 +217,67 @@ namespace core::forms
     inline getAlpha(Colour c) noexcept {
         return static_cast<char unsigned>((std::to_underlying(c) >> 24) & 0xff);
     }
+    
+    namespace detail
+	{
+	    /**
+		 * @brief  Convert an sRGB channel to linear RGB
+		 * @param  channel    R, G or B channel
+		 */
+		float
+		inline rgb2linear(uint8_t channel)
+		{
+		    float s = channel / 255.0f;
+		    return static_cast<float>(s <= 0.04045 ? s / 12.92 : pow((s + 0.055) / 1.055, 2.4));
+		}
 
+		/**
+		 * convert  Convert linear RGB channel to sRGB channel
+		 * @param   linear    R, G or B channel in linear format
+		 */
+		uint8_t 
+		inline linear2rgb(float linear)
+		{
+		    float s = static_cast<float>(linear <= 0.0031308 ? linear * 12.92 : 1.055 * pow(linear, 1.0/2.4) - 0.055);
+		    return static_cast<uint8_t>(s * 255);
+		}
+    }
+
+    template <std::integral Red, std::integral Green, std::integral Blue>
+    Colour
+	inline to_colour(Red r, Green g, Blue b);
+
+    //! @brief  Darken a colour @p c by a percentage
+    Colour
+    inline darken(Colour c, Percentage fraction)
+	{
+		return to_colour(
+			detail::linear2rgb(detail::rgb2linear(getRed(c)) * fraction),
+			detail::linear2rgb(detail::rgb2linear(getGreen(c)) * fraction),
+			detail::linear2rgb(detail::rgb2linear(getBlue(c)) * fraction)
+		);
+	}
+
+	/**
+	 * @brief  Interpolate between 2 colours
+	 * @param  color1    First colour
+	 * @param  color2    Second colour
+	 * @param  amount    How much interpolation
+	 * @see  https://stackoverflow.com/questions/13488957/interpolate-from-one-color-to-another
+	 */
+	Colour
+	inline interpolate(Colour color1, Colour color2, Percentage fraction)
+	{
+	    uint8_t in[3];
+
+	    for(int x = 0; x < 3; x++) {
+	        float c1 = detail::rgb2linear((std::to_underlying(color1) >> (16 - x * 8)) & 0xff);
+	        float c2 = detail::rgb2linear((std::to_underlying(color2) >> (16 - x * 8)) & 0xff);
+	        in[x] = detail::linear2rgb(fraction * (c2 - c1) + c1);
+	    }
+	    return static_cast<Colour>(in[0] << 16 | in[1] << 8 | in[2]);
+	}
+    
 	Colour
 	inline to_colour(AnyColour c) 
 	{
