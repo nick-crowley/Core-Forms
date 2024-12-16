@@ -79,6 +79,20 @@ namespace core::forms
 		);
 		// o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=o Static Methods o-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~o
 	public:
+		float /*constexpr*/
+		static distance(Point const& a, Point const& b) noexcept {
+			return std::sqrt(std::powf(static_cast<float>(a.X - b.X), 2) + std::powf(static_cast<float>(a.Y - b.Y), 2));
+		}
+
+		Point /*constexpr*/
+		static interpolate(Point const& a, Point const& b, float const length) noexcept {
+			float const t = length / Point::distance(a,b);
+			return Point{
+				a.X + t * (b.X - a.X),
+				a.Y + t * (b.Y - a.Y)
+			};
+		}
+
 		Point constexpr
 		static midPoint(Point const& a, Point const& b) noexcept {
 			return Point{
