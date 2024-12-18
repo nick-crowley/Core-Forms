@@ -30,15 +30,15 @@ forms::detail::ComCtl32Registration::ComCtl32Registration()
 
 ControlRegistration::ControlRegistration()
 {
-	Dialog::WindowClass const              [[maybe_unused]] static DialogClass;
-	AnimationControl::WindowClass const    [[maybe_unused]] static AnimationClass;
-	ButtonControl::WindowClass const       [[maybe_unused]] static ButtonClass;
-	ComboBoxControl::WindowClass const     [[maybe_unused]] static ComboBoxeClass;
-	EditControl::WindowClass const         [[maybe_unused]] static EditClass;
-	ListBoxControl::WindowClass const      [[maybe_unused]] static ListBoxeClass;
-	ListViewControl::WindowClass const     [[maybe_unused]] static ListViewClass;
-	ProgressBarControl::WindowClass const  [[maybe_unused]] static ProgressBarClass;
-	StaticControl::WindowClass const       [[maybe_unused]] static StaticClass;
+	Dialog::WindowClass const              static [[maybe_unused]] DialogClass;
+	AnimationControl::WindowClass const    static [[maybe_unused]] AnimationClass;
+	ButtonControl::WindowClass const       static [[maybe_unused]] ButtonClass;
+	ComboBoxControl::WindowClass const     static [[maybe_unused]] ComboBoxeClass;
+	EditControl::WindowClass const         static [[maybe_unused]] EditClass;
+	ListBoxControl::WindowClass const      static [[maybe_unused]] ListBoxeClass;
+	ListViewControl::WindowClass const     static [[maybe_unused]] ListViewClass;
+	ProgressBarControl::WindowClass const  static [[maybe_unused]] ProgressBarClass;
+	StaticControl::WindowClass const       static [[maybe_unused]] StaticClass;
 	
 	// Optionally register ComCtl32.dll v6 controls
 	if (this->version() >= com::Version{6,0})
