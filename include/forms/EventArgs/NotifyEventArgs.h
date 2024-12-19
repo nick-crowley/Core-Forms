@@ -54,7 +54,7 @@ namespace core::forms
 		
 	public:
 		SourceIdent  Source; 
-		uint16_t     Code;
+		uint32_t     Code;
 		Window*      Window;
 		
 		NotifyEventArgs(::WPARAM, ::LPARAM l);
