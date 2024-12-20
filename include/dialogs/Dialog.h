@@ -629,6 +629,13 @@ namespace core::forms
 			this->LookNFeel->draw(*this, args);
 			return 0;
 		}
+		
+		Response 
+		virtual onPrintClient(PrintClientEventArgs args) {
+			args.Graphics.setBrush(this->LookNFeel->window());
+			args.Graphics.fillRect(args.Area);
+			return 0;
+		}
 
 		Response
 		virtual onOfferMessage(::UINT message, ::WPARAM wParam, ::LPARAM lParam) override

@@ -44,3 +44,4 @@
 #include "forms/EventArgs/OwnerDrawMenuEventArgs.cpp"
 #include "forms/EventArgs/NonClientPaintEventArgs.cpp"
 #include "forms/EventArgs/PaintWindowEventArgs.cpp"
+#include "forms/EventArgs/PrintClientEventArgs.cpp"

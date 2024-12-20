@@ -82,6 +82,11 @@ namespace core::forms
 			return Unhandled;
 		}
 
+		Response 
+		virtual onPrintClient(PrintClientEventArgs args) override {
+			return this->onOwnerDraw(OwnerDrawEventArgs{args});
+		}
+
 	private:
 		void
 		this_Created([[maybe_unused]] Window& sender, CreateWindowEventArgs args);

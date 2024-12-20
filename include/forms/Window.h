@@ -1261,6 +1261,11 @@ namespace core::forms
 		}
 		
 		Response 
+		virtual onPrintClient(PrintClientEventArgs args) {
+			return Unhandled;
+		}
+		
+		Response 
 		virtual onResize(ResizeWindowEventArgs args) {
 			return Unhandled;
 		}
@@ -1408,6 +1413,9 @@ namespace core::forms
 				
 			case WM_PAINT:
 				return this->onPaint();
+			
+			case WM_PRINTCLIENT:
+				return this->onPrintClient({*this,wParam,lParam});
 			
 			case WM_CTLCOLORDLG:
 			case WM_CTLCOLORSTATIC:

@@ -35,6 +35,7 @@
 namespace core::forms
 {
 	class FormsExport Window;
+	class FormsExport PrintClientEventArgs;
 }
 // o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~o Macro Definitions o-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
 
@@ -55,6 +56,9 @@ namespace core::forms
 			nstd::bitset<OwnerDrawState> State;
 			uintptr_t                    UserData;
 
+			ItemData(Rect area, ItemIndex idx, nstd::bitset<OwnerDrawState> state) : Area{area}, Index{idx}, State{state}
+			{}
+
 			ItemData(::DRAWITEMSTRUCT& data);
 
 			template <nstd::Class CustomData>
@@ -74,6 +78,9 @@ namespace core::forms
 
 	public:
 		OwnerDrawEventArgs(::WPARAM w, ::LPARAM l);
+
+		explicit
+		OwnerDrawEventArgs(PrintClientEventArgs const& args);
 
 	private:
 		OwnerDrawEventArgs(::DRAWITEMSTRUCT& data);
