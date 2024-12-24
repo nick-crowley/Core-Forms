@@ -5,10 +5,6 @@
 using namespace core;
 using namespace forms::literals;
 
-// Define program meta-data
-metadata std::string_view meta::Settings<program_name> = "Core.Forms ModernUi UI Application";
-metadata std::string_view meta::Settings<program_version> = "Demo";
-
 // Define primitive form capable of running "IDD_MODERN"
 class ModernUi : public forms::Dialog
 {
@@ -25,8 +21,8 @@ public:
 	ModernUi() 
 	  : base{
 	      win::ResourceId{IDD_MODERN}, 
-	      EarlyBoundControlCollection{&this->OkBtn, &this->CancelBtn, &this->Heading, 
-		                              &this->SubHeading, &this->Option}
+	      forms::EarlyBoundControlCollection{&this->OkBtn, &this->CancelBtn, &this->Heading, 
+		                                     &this->SubHeading, &this->Option}
 	    }
 	{
 		this->OkBtn.Clicked += {*this, &ModernUi::Button_Clicked};
@@ -46,7 +42,7 @@ protected:
 	}
 
 	void
-	virtual onLoadDialog(forms::LoadDialogEventArgs args) override {
+	virtual onLoadDialog(forms::LoadTemplateEventArgs args) override {
 		auto const ownerDrawControls = {IDOK,IDCANCEL,IDC_CHECK1};
 		for (auto& item : args.Template.Controls)
 			if (ranges::any_of(ownerDrawControls, [id=item.Ident](uint32_t arg){ return arg==id; }))
@@ -61,9 +57,11 @@ private:
 	}
 };
 
-// Entry point
-int main() 
-try 
+
+
+// DevTesting sample: Display modal dialog and exit
+int16_t
+intern run(std::wstring_view const cmdLine)
 {
 	clog.attach(std::cout);
 	startupBanner();
@@ -75,6 +73,17 @@ try
 	ModernUi mainDlg;
 	std::ignore = mainDlg.showModal();
 	return 0;
+}
+
+// Entry point
+int main() 
+try 
+{
+	// Define program meta-data
+	meta::Settings<program_name> = "Core.Forms ModernUi UI Application";
+	meta::Settings<program_version> = "Demo";
+
+	return run(L"");
 }
 catch (std::exception const& e)
 {

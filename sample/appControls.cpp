@@ -6,10 +6,6 @@
 #endif
 using namespace core;
 
-// Define program meta-data
-metadata std::string_view meta::Settings<program_name> = "Core-Forms Controls Demo";
-metadata std::string_view meta::Settings<program_version> = "1.0";
-
 // Define form to run "IDD_CONTROLS"
 class ControlsForm : public forms::Dialog
 {
@@ -32,7 +28,7 @@ private:
 
 public:
 	ControlsForm() : base{win::ResourceId{IDD_CONTROLS}, 
-		EarlyBoundControlCollection{
+		forms::EarlyBoundControlCollection{
 			&this->ListControlsGroup,
 			&this->ItemList,
 			&this->ConfigurationGroup,
@@ -77,7 +73,7 @@ protected:
 	}
 
 	void
-	virtual onLoadDialog(forms::LoadDialogEventArgs args) override
+	virtual onLoadDialog(forms::LoadTemplateEventArgs args) override
 	{
 		// Enable owner-draw on all subclassed controls to enable look-n-feel support
 		for(auto& ctrl : args.Template.Controls) 
@@ -116,9 +112,9 @@ private:
 	}
 };
 
-// Entry point: Display modal dialog and exit
-int main() 
-try 
+// Controls sample: Display modal dialog and exit
+int16_t
+intern run(std::wstring_view const cmdLine)
 {
 	clog.attach(std::cout);
 	startupBanner();
@@ -126,6 +122,17 @@ try
 	ControlsForm mainDlg;
 	std::ignore = mainDlg.showModal();
 	return 0;
+}
+
+// Entry point
+int main() 
+try 
+{
+	// Define program meta-data
+	meta::Settings<program_name> = "Core-Forms Controls Demo";
+	meta::Settings<program_version> = "1.0";
+
+	return run(L"");
 }
 catch (std::exception const& e)
 {

@@ -13,10 +13,6 @@
 using namespace core;
 using namespace forms::literals;
 
-// Define program meta-data
-metadata std::string_view meta::Settings<program_name> = "Core.Forms Dev-Testing Application";
-metadata std::string_view meta::Settings<program_version> = "Demo";
-
 // Define primitive form capable of running "IDD_DEVTEST"
 class DevTesting : public forms::Dialog
 {
@@ -39,7 +35,7 @@ public:
 	DevTesting() 
 	  : base{
 			win::ResourceId{IDD_DEVTEST}, 
-			EarlyBoundControlCollection{&this->OkBtn, &this->NarrowComboBox, &this->WideComboBox, &this->ListBox, &this->ListView}
+			forms::EarlyBoundControlCollection{&this->OkBtn, &this->NarrowComboBox, &this->WideComboBox, &this->ListBox, &this->ListView}
 		}
 	{
 		// Attach listeners
@@ -137,9 +133,9 @@ private:
 	}
 };
 
-// Entry point
-int main() 
-try 
+// DevTesting sample: Display modal dialog and exit
+int16_t
+intern run(std::wstring_view const cmdLine)
 {
 	clog.attach(std::cout);
 	startupBanner();
@@ -151,6 +147,17 @@ try
 	DevTesting mainDlg;
 	std::ignore = mainDlg.showModal();
 	return 0;
+}
+
+// Entry point
+int main() 
+try 
+{
+	// Define program meta-data
+	meta::Settings<program_name> = "Core.Forms Dev-Testing Application";
+	meta::Settings<program_version> = "Demo";
+
+	return run(L"");
 }
 catch (std::exception const& e)
 {
