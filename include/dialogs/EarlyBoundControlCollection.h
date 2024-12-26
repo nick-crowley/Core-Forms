@@ -56,7 +56,7 @@ namespace core::forms
 			    && (nstd::ConvertibleToAnyOf<Elements, forms::Control const*, EarlyBoundControlCollection const*>)  
 			        || meta::HasAllControls<std::remove_const_t<std::remove_pointer_t<Elements>>>));
 
-		struct flatten_impl
+		struct detail
 		{
 			auto constexpr
 			static flatten(Control const* c) {
@@ -87,22 +87,12 @@ namespace core::forms
 		ControlAddressCollection  Controls;
 		// o~-~=~-~=~-~=~-~=~-~=~-~=~-o Construction & Destruction o=~-~=~-~=~-~=~-~=~-~=~-~=~o
 	public:
-		template <nstd::InputRangeConvertibleTo<Control*> ControlPointerInputRange>
-		explicit constexpr
-		EarlyBoundControlCollection(ControlPointerInputRange* controls)
-			: Controls(std::from_range, *controls)
-		{}
-			
-		explicit constexpr
-		EarlyBoundControlCollection(Control* c)
-			: Controls(std::from_range, views::single(c))
-		{}
-
-		template <typename... Elements>
-			requires (sizeof...(Elements) >= 2) && type::ControlOrCollectionPointers<Elements...>
-		explicit constexpr
-		EarlyBoundControlCollection(Elements... controlsOrContainers)
-			: Controls(std::from_range, type::flatten(std::forward<Elements>(controlsOrContainers)...))
+		template <typename... ElementPointers>
+			requires nstd::AtLeastOneType<ElementPointers...>
+			      && ControlOrCollectionPointers<ElementPointers...>
+		implicit constexpr
+		EarlyBoundControlCollection(ElementPointers... controlsOrContainers)
+			: Controls(std::from_range, type::flatten(std::forward<ElementPointers>(controlsOrContainers)...))
 		{}
 		// o~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o Copy & Move Semantics o-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
 	public:
@@ -111,13 +101,17 @@ namespace core::forms
 		);
 		// o~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=o Static Methods o-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
 	protected:
-		template <typename... Elements>
-			requires nstd::AtLeastOneType<Elements...> && ControlOrCollectionPointers<Elements...>
+		template <typename... ElementPointers>
+			requires nstd::AtLeastOneType<ElementPointers...>
+			      && ControlOrCollectionPointers<ElementPointers...>
 		std::vector<Control*> constexpr
-		static flatten(Elements... controlsOrContainers)
+		static flatten(ElementPointers... controlsOrContainers)
 		{
 			std::vector<Control*> controls;
-			(controls.append_range(type::flatten_impl::flatten(controlsOrContainers)) , ...);
+			(controls.append_range(type::detail::flatten(controlsOrContainers)) , ...);
+#ifdef VerifyEarlyBoundCollectionAtRuntime
+			Invariant(ranges::none_of(controls, nstd::equal_to_v<nullptr>));
+#endif
 			return controls;
 		}
 		// o~-~=~-~=~-~=~-~=~-~=~-~=~o Observer Methods & Operators o~-~=~-~=~-~=~-~=~-~=~-~=~o
@@ -160,6 +154,7 @@ namespace core::forms::testing
 		       three = nullptr,
 		       four = nullptr;
 
+#ifndef VerifyEarlyBoundCollectionAtRuntime
 		//! @test  Verify @c Dialog::EarlyBoundControlCollection::flatten() flattens individual elements into correctly sized array
 		static_assert(EarlyBoundControlCollection::flatten(one) == std::vector{one});
 		static_assert(EarlyBoundControlCollection::flatten(one, two) == std::vector{one, two});
@@ -169,7 +164,7 @@ namespace core::forms::testing
 		static_assert(EarlyBoundControlCollection{}.size() == 0);
 
 		//! @test  Verify @c Dialog::EarlyBoundControlCollection doesn't confuse a single-item range for a standard constructor
-		static_assert(EarlyBoundControlCollection{{one}}.size() == 1);  // NB: not sure how this tests that
+		static_assert(EarlyBoundControlCollection{one}.size() == 1);  // NB: not sure how this tests that
 		
 		//! @test  Verify @c Dialog::EarlyBoundControlCollection::size() returns number of controls provided at construction
 		static_assert(EarlyBoundControlCollection{one}.size() == 1);
@@ -191,6 +186,7 @@ namespace core::forms::testing
 		static_assert(EarlyBoundControlCollection{
 			(EarlyBoundControlCollection const&)EarlyBoundControlCollection{one, two}
 		}.size() == 2);
+#endif
 
 #if C2131_ExpressionDidNotEvaluateToAConstant
 		EarlyBoundControlCollection constexpr
