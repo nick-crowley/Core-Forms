@@ -30,12 +30,29 @@
 // o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o Name Imports o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
 
 // o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o Forward Declarations o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
-
+namespace core::forms
+{
+	class EarlyBoundControlCollection;
+}
 // o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~o Macro Definitions o-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
 
 // o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~o Constants & Enumerations o~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
 
 // o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-o Class Declarations o-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
+namespace core::forms::detail
+{
+	template <typename T>
+	concept ControlOrCollectionPointer = nstd::ObjectPointer<T>
+	                                  && nstd::ConvertibleToAnyOf<T, forms::Control const*, EarlyBoundControlCollection const*>;
+
+	template <typename T>
+	concept PointerHasAllControls = nstd::ObjectPointer<T>
+	                             && meta::HasAllControls<std::remove_const_t<std::remove_pointer_t<T>>>;
+
+	template <typename T>
+	concept CompatiblePointer = nstd::ObjectPointer<T> && (ControlOrCollectionPointer<T> || PointerHasAllControls<T>);
+}
+
 namespace core::forms
 {
 	//! @brief	Storage for controls which may not yet be initialized (eg. fields of _derived_ classes)
@@ -50,13 +67,7 @@ namespace core::forms
 
 		using ControlAddressCollection = std::vector<Control*>;
 
-		template <typename... Elements>
-		bool constexpr
-		static ControlOrCollectionPointers = (... && (std::is_pointer_v<Elements> 
-			    && (nstd::ConvertibleToAnyOf<Elements, forms::Control const*, EarlyBoundControlCollection const*>)  
-			        || meta::HasAllControls<std::remove_const_t<std::remove_pointer_t<Elements>>>));
-
-		struct detail
+		struct impl
 		{
 			auto constexpr
 			static flatten(Control const* c) {
@@ -87,12 +98,11 @@ namespace core::forms
 		ControlAddressCollection  Controls;
 		// o~-~=~-~=~-~=~-~=~-~=~-~=~-o Construction & Destruction o=~-~=~-~=~-~=~-~=~-~=~-~=~o
 	public:
-		template <typename... ElementPointers>
-			requires nstd::AtLeastOneType<ElementPointers...>
-			      && ControlOrCollectionPointers<ElementPointers...>
+		template <detail::CompatiblePointer... Pointer>
+			requires nstd::AtLeastOneType<Pointer...>
 		implicit constexpr
-		EarlyBoundControlCollection(ElementPointers... controlsOrContainers)
-			: Controls(std::from_range, type::flatten(std::forward<ElementPointers>(controlsOrContainers)...))
+		EarlyBoundControlCollection(Pointer... controlsOrContainers)
+			: Controls(std::from_range, type::flatten(std::forward<Pointer>(controlsOrContainers)...))
 		{}
 		// o~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o Copy & Move Semantics o-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
 	public:
@@ -101,14 +111,13 @@ namespace core::forms
 		);
 		// o~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=o Static Methods o-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
 	protected:
-		template <typename... ElementPointers>
-			requires nstd::AtLeastOneType<ElementPointers...>
-			      && ControlOrCollectionPointers<ElementPointers...>
+		template <detail::CompatiblePointer... Pointer>
+			requires nstd::AtLeastOneType<Pointer...>
 		std::vector<Control*> constexpr
-		static flatten(ElementPointers... controlsOrContainers)
+		static flatten(Pointer... controlsOrContainers)
 		{
 			std::vector<Control*> controls;
-			(controls.append_range(type::detail::flatten(controlsOrContainers)) , ...);
+			(controls.append_range(impl::flatten(controlsOrContainers)), ...);
 #ifdef VerifyEarlyBoundCollectionAtRuntime
 			Invariant(ranges::none_of(controls, nstd::equal_to_v<nullptr>));
 #endif
