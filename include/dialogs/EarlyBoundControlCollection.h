@@ -30,10 +30,7 @@
 // o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o Name Imports o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
 
 // o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o Forward Declarations o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
-namespace core::forms
-{
-	class EarlyBoundControlCollection;
-}
+
 // o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~o Macro Definitions o-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
 
 // o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~o Constants & Enumerations o~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
@@ -42,15 +39,13 @@ namespace core::forms
 namespace core::forms::detail
 {
 	template <typename T>
-	concept ControlOrCollectionPointer = nstd::ObjectPointer<T>
-	                                  && nstd::ConvertibleToAnyOf<T, forms::Control const*, EarlyBoundControlCollection const*>;
+	concept ControlPointer = nstd::ObjectPointer<T> && nstd::ConvertibleToAnyOf<T, forms::Control const*>;
 
 	template <typename T>
-	concept PointerHasAllControls = nstd::ObjectPointer<T>
-	                             && meta::HasAllControls<std::remove_const_t<std::remove_pointer_t<T>>>;
+	concept CollectionPointer = nstd::ObjectPointer<T> && meta::HasAllControls<std::remove_const_t<std::remove_pointer_t<T>>>;
 
 	template <typename T>
-	concept CompatiblePointer = nstd::ObjectPointer<T> && (ControlOrCollectionPointer<T> || PointerHasAllControls<T>);
+	concept ControlOrCollectionPointer = (ControlPointer<T> || CollectionPointer<T>);
 }
 
 namespace core::forms
@@ -74,11 +69,6 @@ namespace core::forms
 				return views::single(const_cast<Control*>(c));
 			}
 			
-			auto constexpr
-			static flatten(EarlyBoundControlCollection const* c) {
-				return views::all(*c);
-			}
-					
 			template <meta::HasAllControls Collection>
 			auto constexpr
 			static flatten(Collection const* c) {
@@ -98,11 +88,11 @@ namespace core::forms
 		ControlAddressCollection  Controls;
 		// o~-~=~-~=~-~=~-~=~-~=~-~=~-o Construction & Destruction o=~-~=~-~=~-~=~-~=~-~=~-~=~o
 	public:
-		template <detail::CompatiblePointer... Pointer>
+		template <detail::ControlOrCollectionPointer... Pointer>
 			requires nstd::AtLeastOneType<Pointer...>
 		implicit constexpr
 		EarlyBoundControlCollection(Pointer... controlsOrContainers)
-			: Controls(std::from_range, type::flatten(std::forward<Pointer>(controlsOrContainers)...))
+			: Controls(std::from_range, type::flatten(controlsOrContainers...))
 		{}
 		// o~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o Copy & Move Semantics o-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
 	public:
@@ -111,7 +101,7 @@ namespace core::forms
 		);
 		// o~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=o Static Methods o-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
 	protected:
-		template <detail::CompatiblePointer... Pointer>
+		template <detail::ControlOrCollectionPointer... Pointer>
 			requires nstd::AtLeastOneType<Pointer...>
 		std::vector<Control*> constexpr
 		static flatten(Pointer... controlsOrContainers)
@@ -125,6 +115,11 @@ namespace core::forms
 		}
 		// o~-~=~-~=~-~=~-~=~-~=~-~=~o Observer Methods & Operators o~-~=~-~=~-~=~-~=~-~=~-~=~o
 	public:
+		std::span<Control*> constexpr
+		allControls() {
+			return this->Controls;
+		}
+
 		const_iterator constexpr
 		begin() const noexcept {
 			return this->Controls.begin(); 
@@ -147,6 +142,7 @@ namespace core::forms
 		// o~-~=~-~=~-~=~-~=~-~=~-~=~-o Mutator Methods & Operators o~-~=~-~=~-~=~-~=~-~=~-~=~o
 	};
 
+	static_assert(meta::HasAllControls<EarlyBoundControlCollection>);
 }
 // o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-o Non-member Methods o-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
 
