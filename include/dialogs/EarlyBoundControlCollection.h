@@ -25,6 +25,7 @@
 */
 // o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=o Preprocessor Directives o~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
 #pragma once
+#define VerifyEarlyBoundCollectionAtRuntime
 // o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o Header Files o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
 #include "library/core.Forms.h"
 // o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o Name Imports o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
@@ -153,6 +154,7 @@ namespace core::forms::testing
 {
 	struct EarlyBoundControlCollectionSpy : EarlyBoundControlCollection
 	{
+		//! @bug  Cannot create non-null Control* pointer at compile-time using C++23
 		nstd::return_t<Control*> constexpr
 		static one = nullptr,
 		       two = nullptr,
