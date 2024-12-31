@@ -7,7 +7,7 @@ TEST(SanityTest, Nothing)
 	EXPECT_TRUE(true);
 }
 
-forms::Control* const nullCtrl = nullptr;
+forms::Control* const nullCtrl = (forms::Control*)42;
 
 TEST(EarlyBoundControlCollection, CopyConstructor_ClonesContents)
 {
@@ -18,7 +18,7 @@ TEST(EarlyBoundControlCollection, CopyConstructor_ClonesContents)
 	EXPECT_EQ(4, obj.size());
 
 	//! @test  Verify contents were not changed
-	EXPECT_EQ(4, ranges::count_if(obj, [](forms::Control const* ctrl){ return ctrl == nullptr; }));
+	EXPECT_EQ(4, ranges::count_if(obj, [](forms::Control const* ctrl){ return ctrl == nullCtrl; }));
 }
 
 TEST(EarlyBoundControlCollection, MoveConstructor_TransfersContents)
@@ -31,7 +31,7 @@ TEST(EarlyBoundControlCollection, MoveConstructor_TransfersContents)
 	EXPECT_EQ(0, src.size());
 
 	//! @test  Verify contents were not changed
-	EXPECT_EQ(4, ranges::count_if(obj, [](forms::Control const* ctrl){ return ctrl == nullptr; }));
+	EXPECT_EQ(4, ranges::count_if(obj, [](forms::Control const* ctrl){ return ctrl == nullCtrl; }));
 }
 
 TEST(EarlyBoundControlCollection, size_ReturnsOneForSingleControl)

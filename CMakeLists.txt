@@ -596,6 +596,27 @@ target_compile_options(exeFormsTests
 	PRIVATE $<$<CONFIG:Debug>:/MDd>
 )
 
+# fix: Workaround lack of top-level CMake file by manually copying the artefacts from dependent projects
+add_custom_command(
+    TARGET exeFormsTests
+    PRE_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${BASE_FOLDER}../Core-Platform/build/$(Configuration)/GoogleTest.lib"
+            "$<TARGET_FILE_DIR:exeFormsTests>"
+
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${BASE_FOLDER}../Core-Platform/build/$(Configuration)/GoogleTest.dll"
+            "$<TARGET_FILE_DIR:exeFormsTests>"
+
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${BASE_FOLDER}../Core-Platform/build/$(Configuration)/CorePlatform.dll"
+            "$<TARGET_FILE_DIR:exeFormsTests>"
+
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${BASE_FOLDER}../Core-COM/build/$(Configuration)/CoreCom.dll"
+            "$<TARGET_FILE_DIR:exeFormsTests>"
+)
+
 # Set project dependencies
 add_dependencies(exeFormsTests
 	dllGoogleTest
