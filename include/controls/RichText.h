@@ -39,45 +39,64 @@
 // o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-o Class Declarations o-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
 namespace core::forms
 {
+	namespace detail {
+		template <typename T, typename... U>
+		concept NotConvertibleTo = (!std::constructible_from<U, T> && ...);
+	}
+
 	//! @brief	Display element of each owner-draw item
-	struct RichText {
+	class RichText 
+	{
+		// o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-o Types & Constants o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~o
+	private:
+		using type = RichText;
 		// o~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=o Representation o-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
+	public:
 		std::wstring               Text;
 		std::optional<AnyColour>   Colour;
 		std::optional<forms::Font> Font;
 		// o~-~=~-~=~-~=~-~=~-~=~-~=~-o Construction & Destruction o=~-~=~-~=~-~=~-~=~-~=~-~=~o
-		explicit
-		RichText(std::wstring_view text)
-		  : Text{text}
+	public:
+		template <detail::NotConvertibleTo<forms::Font,AnyColour>... Params>
+		RichText(std::string_view text, CodePage encoding, Params&&... args)
+		  : Text{type::format(text, encoding, std::forward<Params>(args)...)}
 		{}
-
-		RichText(std::string_view text, CodePage encoding)
-		  : Text{widen(text,encoding)}
-		{}
-
-		RichText(std::wstring_view text, std::optional<AnyColour> colour)
-		  : Text{text},
+		
+		template <detail::NotConvertibleTo<forms::Font>... Params>
+		RichText(std::string_view text, CodePage encoding, std::optional<AnyColour> colour, Params&&... args)
+		  : Text{type::format(text, encoding, std::forward<Params>(args)...)},
 		    Colour{colour}
 		{}
 		
-		RichText(std::string_view text, CodePage encoding, std::optional<AnyColour> colour)
-		  : Text{widen(text,encoding)},
-		    Colour{colour}
-		{}
-		
-		RichText(std::wstring_view          text,
+		template <nstd::Anything... Params>
+		RichText(std::string_view           text, 
+		         CodePage                   encoding,
 		         std::optional<AnyColour>   colour,
-		         std::optional<forms::Font> font) 
-		  : Text{text},
+		         std::optional<forms::Font> font,
+		         Params&&...                args) 
+		  : Text{type::format(text, encoding, std::forward<Params>(args)...)},
 		    Colour{colour},
 		    Font{font}
 		{}
 
-		RichText(std::string_view           text, 
-		         CodePage                   encoding,
+		template <detail::NotConvertibleTo<forms::Font,AnyColour>... Params>
+		implicit
+		RichText(std::wstring_view text, Params&&... args)
+		  : Text{type::format(text, std::forward<Params>(args)...)}
+		{}
+		
+		template <detail::NotConvertibleTo<forms::Font>... Params>
+		RichText(std::wstring_view text, std::optional<AnyColour> colour, Params&&... args)
+		  : Text{type::format(text, std::forward<Params>(args)...)},
+		    Colour{colour}
+		{}
+		
+		template <nstd::Anything... Params>
+		RichText(std::wstring_view          text,
 		         std::optional<AnyColour>   colour,
-		         std::optional<forms::Font> font)
-		  : Text{widen(text,encoding)},
+		         std::optional<forms::Font> font,
+		         Params&&...                args) 
+		  : Text{type::format(text, std::forward<Params>(args)...)},
 		    Colour{colour},
 		    Font{font}
 		{}
@@ -87,10 +106,54 @@ namespace core::forms
 			NotEqualityComparable,
 			NotSortable
 		);
+		// o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=o Static Methods o-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~o
+	private:
+		std::wstring
+		static format(std::string_view text, CodePage encoding) {
+			return toUnicode(text, encoding);
+		}
+
+		template <nstd::Anything... Params>
+			requires nstd::AtLeastOneType<Params...>
+		std::wstring
+		static format(std::string_view text, CodePage encoding, Params&&... args) {
+			return toUnicode(std::vformat(text, std::make_format_args(args...)), encoding);
+		}
+
+		std::wstring
+		static format(std::wstring_view text) {
+			return std::wstring{text};
+		}
+
+		std::wstring
+		static format(std::wstring_view text, nstd::AtLeastOneType auto&&... args) {
+			return std::vformat(text, std::make_wformat_args(args...));
+		}
 	};
 }
 // o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-o Non-member Methods o-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
 
 // o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~o Global Functions o~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
 
+// o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=-~o Test Code o~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
+namespace core::forms::testing 
+{
+	//! @test  Verify @c forms::RichText constructor #1 doesn't cause ambiguous overload error after adding varg support
+	static_assert(std::constructible_from<RichText, std::wstring_view>);
+	
+	//! @test  Verify @c forms::RichText constructor #2 doesn't cause ambiguous overload error after adding varg support
+	static_assert(std::constructible_from<RichText, std::wstring_view, AnyColour>);
+	
+	//! @test  Verify @c forms::RichText constructor #3 doesn't cause ambiguous overload error after adding varg support
+	static_assert(std::constructible_from<RichText, std::wstring_view, AnyColour, Font>);
+	
+	//! @test  Verify @c forms::RichText constructor #4 doesn't cause ambiguous overload error after adding varg support
+	static_assert(std::constructible_from<RichText, std::string_view, CodePage>);
+	
+	//! @test  Verify @c forms::RichText constructor #5 doesn't cause ambiguous overload error after adding varg support
+	static_assert(std::constructible_from<RichText, std::string_view, CodePage, AnyColour>);
+	
+	//! @test  Verify @c forms::RichText constructor #6 doesn't cause ambiguous overload error after adding varg support
+	static_assert(std::constructible_from<RichText, std::string_view, CodePage, AnyColour, Font>);
+}
 // o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=-o End of File o-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
