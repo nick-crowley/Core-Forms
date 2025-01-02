@@ -40,7 +40,7 @@
 // o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-o Class Declarations o-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
 namespace core::forms
 {
-	class LabelControl : public StaticControl 
+	class FormsExport LabelControl : public StaticControl 
 	{
 		// o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-o Types & Constants o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~o
 		
@@ -81,7 +81,7 @@ namespace core::forms
 
 			return Unhandled;
 		}
-
+		
 		Response 
 		virtual onPrintClient(PrintClientEventArgs args) override {
 			return this->onOwnerDraw(OwnerDrawEventArgs{args});
