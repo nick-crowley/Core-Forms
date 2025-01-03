@@ -29,6 +29,7 @@
 #include "library/core.Forms.h"
 #include "controls/PanelControl.h"
 #include "controls/LabelControl.h"
+#include "controls/EditControl.h"
 #include "dialogs/EarlyBoundControlCollection.h"
 // o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o Name Imports o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
 
@@ -63,6 +64,12 @@ namespace core::forms
 			return forms::EarlyBoundControlCollection{&this->Value, &this->Label};
 		};
 	};
+
+	//! @brief @c core::forms::LabelControl with associated control for labelling
+	using LabelControlPair = LabelledControlPair<LabelControl>;
+
+	//! @brief @c core::forms::EditControl with associated control for labelling
+	using LabelledEditControlPair = LabelledControlPair<EditControl>;
 }
 // o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-o Non-member Methods o-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
 

@@ -28,6 +28,7 @@
 // o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o Header Files o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
 #include "library/core.Forms.h"
 #include "controls/LabelledControlPair.h"
+#include "controls/EditControl.h"
 // o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o Name Imports o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
 
 // o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o Forward Declarations o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
@@ -64,6 +65,12 @@ namespace core::forms
 			return forms::EarlyBoundControlCollection{&this->Value, &this->Label, &this->ValidityLabel};
 		};
 	};
+
+	//! @brief @c core::forms::EditControl with associated controls for labelling and validation
+	using ValidatedEditControlTriplet = ValidatedControlTriplet<EditControl>;
+
+	//! @brief @c core::forms::LabelControl with associated controls for labelling and validation
+	using ValidatedLabelControlTriplet = ValidatedControlTriplet<LabelControl>;
 }
 // o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-o Non-member Methods o-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
 
