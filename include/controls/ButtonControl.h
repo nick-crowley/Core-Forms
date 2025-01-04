@@ -31,6 +31,7 @@
 #include "controls/ButtonState.h"
 #include "controls/ButtonStyle.h"
 #include "forms/WindowClass.h"
+#include "graphics/Percentage.h"
 // o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o Name Imports o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
 
 // o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o Forward Declarations o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
@@ -47,6 +48,9 @@ namespace core::forms
 		// o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-o Types & Constants o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~o
 	private:
 		using base = Control;
+
+		uintptr_t constexpr
+		inline static AnimationTickIdent = 99;
 		
 	protected:
 		class ButtonNotificationDictionary : public forms::MessageDictionary {
@@ -98,13 +102,15 @@ namespace core::forms
 		using WindowClass = ButtonWindowClass;
 
 		// o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=o Representation o-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~o
-
+	private:
+		std::optional<Percentage> FlashProgress;
 		// o~=~-~=~-~=~-~=~-~=~-~=~-~=~-o Construction & Destruction o=~-~=~-~=~-~=~-~=~-~=~-~=~-~o
 	public:
 		implicit
 		ButtonControl(uint16_t id)
 		  : Control{id}
 		{
+			this->Tick += {*this, &ButtonControl::this_TimerElapsed};
 			this->backColour(this->LookNFeel->button());
 		}
 		// o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o Copy & Move Semantics o-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~o
@@ -146,6 +152,17 @@ namespace core::forms
 		}
 
 		bool
+		flashing() const noexcept {
+			return this->FlashProgress.has_value();
+		}
+		
+		Percentage
+		flashProgress() const {
+			Invariant(this->flashing());
+			return *this->FlashProgress;
+		}
+		
+		bool
 		virtual ownerDraw() const noexcept override {
 			return (this->style<ButtonStyle>() & ButtonStyle::TypeMask).test(ButtonStyle::OwnerDraw);
 		}
@@ -166,6 +183,23 @@ namespace core::forms
 			return wc;
 		}
 		// o~=~-~=~-~=~-~=~-~=~-~=~-~=~-o Mutator Methods & Operators o~-~=~-~=~-~=~-~=~-~=~-~=~-~o
+	public:
+		void
+		flash() {
+			using namespace std::chrono_literals;
+			if (!this->enabled())
+				return;
+
+			this->FlashProgress = Percentage::Min;
+			this->Timers.add(ButtonControl::AnimationTickIdent, 20ms);
+		}
+		
+		void
+		unflash() {
+			this->Timers.remove(ButtonControl::AnimationTickIdent);
+			this->FlashProgress.reset();
+		}
+
 	protected:
 		gsl::czstring
 		virtual notificationName(::UINT notification) override {
@@ -213,6 +247,20 @@ namespace core::forms
 		::LRESULT 
 		virtual onRouteUnhandled(::UINT message, ::WPARAM wParam, ::LPARAM lParam) override {
 			return this->subclassedWndProc(message, wParam, lParam);
+		}
+
+	private:
+		void
+		this_TimerElapsed(Window& sender, TimerEventArgs args) {
+			if (args.Ident != ButtonControl::AnimationTickIdent)
+				return;
+
+			Invariant(this->FlashProgress);
+
+			if ((*this->FlashProgress += 2) >= Percentage::Max)
+				this->unflash();
+
+			this->invalidate();
 		}
 	};
 } // namespace core::forms
