@@ -58,6 +58,19 @@ namespace core::forms
 		}
 
 	public:
+		template <typename Self>
+		auto
+		begin(this Self& self) {
+			return self.Storage.begin();
+		}
+		
+		template <typename Self>
+		auto
+		end(this Self& self) {
+			return self.Storage.end();
+		}
+		
+	public:
 		EarlyBoundControlCollection
 		allControls() {
 			return this->Storage;
