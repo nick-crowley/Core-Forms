@@ -50,7 +50,25 @@ namespace core::forms
 		public:
 			LinkNotificationDictionary() : base({
 	#define MakeMessageName(msg)  { msg, #msg }
-				MakeMessageName(NM_CLICK)
+				MakeMessageName(NM_OUTOFMEMORY),
+				MakeMessageName(NM_CLICK),
+				MakeMessageName(NM_DBLCLK),
+				MakeMessageName(NM_RETURN),
+				MakeMessageName(NM_RCLICK),
+				MakeMessageName(NM_RDBLCLK),
+				MakeMessageName(NM_SETFOCUS),
+				MakeMessageName(NM_KILLFOCUS),
+				MakeMessageName(NM_CUSTOMDRAW),
+				MakeMessageName(NM_HOVER),
+				MakeMessageName(NM_NCHITTEST),
+				MakeMessageName(NM_KEYDOWN),
+				MakeMessageName(NM_RELEASEDCAPTURE),
+				MakeMessageName(NM_SETCURSOR),
+				MakeMessageName(NM_CHAR),
+				MakeMessageName(NM_TOOLTIPSCREATED),
+				MakeMessageName(NM_LDOWN),
+				MakeMessageName(NM_RDOWN),
+				MakeMessageName(NM_THEMECHANGED)
 	#undef MakeMessageName
 				})
 			{}
@@ -111,6 +129,27 @@ namespace core::forms
 		virtual notificationName(::UINT notification) override {
 			LinkNotificationDictionary const  static names;
 			return names.at(notification);
+		}
+		
+		Response
+		virtual onOfferNotification(NotifyEventArgs args) override {
+			NotificationLoggingSentry<LinkNotificationDictionary> unnamed{args.Code};
+
+			switch (args.Code) {
+			case NM_CLICK:
+			case NM_RETURN:
+				this->Clicked.raise(*this);
+				return 0;
+			
+			case NM_THEMECHANGED:
+			case NM_SETFOCUS:
+			case NM_KILLFOCUS:
+				this->invalidate(false);
+				this->update();
+				return 0;
+			}
+
+			return Unhandled;
 		}
 		
 		Response 
