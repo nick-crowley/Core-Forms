@@ -171,6 +171,12 @@ namespace core::forms
 			return EditControl::identifyNotification(notification);
 		}
 		
+		Response 
+		virtual onControlColour(ControlColourEventArgs args) {
+			args.Graphics.textColour(this->textColour());
+			return *this->background();
+		}
+	
 		Response
 		virtual onOfferNotification(::UINT notification) override {
 			switch (notification) {
