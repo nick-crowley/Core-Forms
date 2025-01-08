@@ -45,7 +45,7 @@ namespace core::forms
 		using base = ImageList;
 
 		auto constexpr
-		inline static getShellImageList = com::function<1>(&::SHGetImageList);
+		inline static getShellImageList = com::function<1>(&::SHGetImageList, nameof(SHGetImageList));
 
 	public:
 		enum IconSize { 
