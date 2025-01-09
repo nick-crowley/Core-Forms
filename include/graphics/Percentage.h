@@ -77,6 +77,11 @@ namespace core::forms
 		);
 
 	public:
+		float
+		value() const {
+			return this->Value;
+		}
+
 		template <nstd::RealNumber Result> 
 		implicit constexpr
 		operator Result() const {
@@ -108,7 +113,7 @@ namespace core::forms
 		{
 			return Percentage(this->Value + rhs.Value);
 		}
-
+		
 		bool
 		operator==(Percentage const& r) const {
 			return boost::math::relative_difference(this->Value,r.Value) < 0.01f;
@@ -117,6 +122,37 @@ namespace core::forms
 		bool
 		operator!=(Percentage const& r) const {
 			return boost::math::relative_difference(this->Value,r.Value) >= 0.01f;
+		}
+
+	public:
+		Percentage constexpr&
+		operator++()
+		{
+			++this->Value;
+			return *this;
+		}
+		
+		template <nstd::RealNumber Operand>
+		Percentage constexpr&
+		operator+=(Operand rhs)
+		{
+			this->Value += rhs;
+			return *this;
+		}
+
+		Percentage constexpr&
+		operator--()
+		{
+			--this->Value;
+			return *this;
+		}
+		
+		template <nstd::RealNumber Operand>
+		Percentage constexpr&
+		operator-=(Operand rhs)
+		{
+			this->Value -= rhs;
+			return *this;
 		}
 	};
 
