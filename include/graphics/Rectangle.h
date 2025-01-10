@@ -170,6 +170,11 @@ namespace core::forms
 				&& pt.X < this->Right
 				&& pt.Y < this->Bottom;
 		}
+		
+		Rect constexpr
+		fromOrigin() const noexcept {
+			return *this - this->topLeft();
+		}
 
 		::LONG constexpr
 		height() const noexcept {
