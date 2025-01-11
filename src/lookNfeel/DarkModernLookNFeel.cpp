@@ -1,4 +1,5 @@
 ﻿#include "lookNfeel/DarkModernLookNFeel.h"
+#include "win/Platform.h"
 #pragma comment(lib, "Dwmapi.lib")
 #pragma comment(lib, "uxtheme.lib")
 using namespace core;
@@ -29,7 +30,7 @@ DarkModernLookNFeel::onWindowCreated(Window& wnd) const {
 	BOOL constexpr
 	static enable = TRUE;
 
-	if (!wnd.parent())
+	if (!wnd.parent() && win::platform() >= win::Platform::Windows11)
 		if (!::DwmSetWindowAttribute(wnd.handle(), DWMWA_USE_IMMERSIVE_DARK_MODE, &enable, sizeof(enable)))
-			clog << Warning{"DwmSetWindowAttribute() failed: {}", win::LastError{}.str()};
+			clog << Failure{"DwmSetWindowAttribute() failed: {}", win::LastError{}.str()};
 }
