@@ -10,7 +10,7 @@ forms::detail::ComCtl32Registration::ComCtl32Registration()
 	if (auto dllGetVersion = libCommonControls.loadFunction<::HRESULT __stdcall(::DLLVERSIONINFO*)>("DllGetVersion"); !dllGetVersion) 
 		throw runtime_error{"ComCtl32.dll is corrupt"};
 	else {
-		::DLLVERSIONINFO2 dv{sizeof ::DLLVERSIONINFO2};
+		::DLLVERSIONINFO2 dv{win::DWord{sizeof dv}};
 		if (win::HResult hr = dllGetVersion(&dv.info1); !hr)
 			hr.throwIfError("Failed to query version of ComCtl32.dll");
 		this->Current = com::Version{(uint16_t)dv.info1.dwMajorVersion, (uint16_t)dv.info1.dwMinorVersion};
@@ -18,7 +18,7 @@ forms::detail::ComCtl32Registration::ComCtl32Registration()
 	}
 				
 	// Enable ComCtl32.dll v5 controls
-	::INITCOMMONCONTROLSEX cmnControls{sizeof ::INITCOMMONCONTROLSEX, ICC_WIN95_CLASSES};
+	::INITCOMMONCONTROLSEX cmnControls{win::DWord{sizeof cmnControls}, ICC_WIN95_CLASSES};
 	if (!::InitCommonControlsEx(&cmnControls))
 		win::LastError{}.throwIfError("Failed to enable Windows 95 common controls");
 
