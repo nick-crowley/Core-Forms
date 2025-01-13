@@ -75,7 +75,7 @@ namespace core::forms
 		static fromPoint(Point pt) {
 			return UnmanagedWindow{::WindowFromPoint({pt.X,pt.Y})};
 		}
-	
+		
 		UnmanagedWindow
 		static fromTitle(std::wstring wstr) {
 			return UnmanagedWindow{::FindWindowW(nullptr, wstr.c_str())};
@@ -197,7 +197,7 @@ namespace core::forms
 		template <unsigned MessageId>
 		::LRESULT
 		post(std::optional<::WPARAM> first = nullopt, std::optional<::LPARAM> second = nullopt) const noexcept {
-			return ::PostMessageW(this->handle(), MessageId, first.value_or(0), second.value_or(0));
+			return ::PostMessageW(this->handle(), MessageId, first.value_or(NULL), second.value_or(NULL));
 		}
 		
 		Point
