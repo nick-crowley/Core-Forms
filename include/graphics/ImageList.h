@@ -84,6 +84,11 @@ namespace core::forms
 			CoImageListImpl(com::shared_ptr<interface_type> ptr) 
 			  : Object{ThrowIfEmpty(ptr)}
 			{}
+
+			interface_type*
+			get() const {
+				return this->Object;
+			}
 		};
 
 	private:
@@ -184,7 +189,7 @@ namespace core::forms
 		
 		::HIMAGELIST
 		handle() const {
-			return ::IImageListToHIMAGELIST(this->Impl);
+			return ::IImageListToHIMAGELIST(this->Impl.get());
 		}
 
 		forms::Icon
@@ -210,7 +215,7 @@ namespace core::forms
 		::IMAGELISTDRAWPARAMS
 		make_params(::HDC dest, unsigned idx, std::variant<Point,Rect> at) {
 			::IMAGELISTDRAWPARAMS params{sizeof(params)};
-			params.himl = ::IImageListToHIMAGELIST(this->Impl);
+			params.himl = this->handle();
 			params.i = idx;
 			params.hdcDst = dest;
 			if (std::holds_alternative<forms::Rect>(at)) {
