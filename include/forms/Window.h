@@ -845,6 +845,8 @@ namespace core::forms
 		}
 	
 	protected:
+		using base::fromPoint;
+
 		::LRESULT 
 		static CALLBACK defaultMessageHandler(::HWND hWnd, ::UINT message, ::WPARAM wParam, ::LPARAM lParam)
 		{
@@ -932,6 +934,7 @@ namespace core::forms
 		using base::menuBar;
 		using base::maximized;
 		using base::minimized;
+		using base::pid;
 		using base::post;
 		using base::screenPoint;
 		using base::scrollBar;
@@ -941,6 +944,7 @@ namespace core::forms
 		using base::text;
 		using base::textEmpty;
 		using base::textLength;
+		using base::tid;
 		using base::visible;
 		using base::wndcls;
 		using base::wndRect;
