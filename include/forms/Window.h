@@ -966,7 +966,7 @@ namespace core::forms
 		}
 		
 		Rect
-		clientRect(Window& alternateCoordinateSystem) const {
+		clientRect(Window const& alternateCoordinateSystem) const {
 			return base::clientRect(alternateCoordinateSystem.handle());
 		}
 
@@ -999,7 +999,7 @@ namespace core::forms
 		}
 		
 		Rect
-		wndRect(Window& alternateCoordinateSystem) const {
+		wndRect(Window const& alternateCoordinateSystem) const {
 			return base::wndRect(alternateCoordinateSystem.handle());
 		}
 
@@ -1517,7 +1517,7 @@ namespace core::forms
 		}
 		
 		Response
-		virtual onOfferNotification([[maybe_unused]] NotifyEventArgs args) {
+		virtual onOfferNotification(NotifyEventArgs args) {
 			switch (args.Code) {
 			case NM_CUSTOMDRAW:
 				return this->onCustomDraw(CustomDrawEventArgs{args});
