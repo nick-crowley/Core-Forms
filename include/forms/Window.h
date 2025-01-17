@@ -47,6 +47,20 @@
 // o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~o Macro Definitions o-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
 
 // o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~o Constants & Enumerations o~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
+namespace core::forms
+{
+	enum class AnimateFlags : ::DWORD
+	{
+		Activate = AW_ACTIVATE,         //! Activates the window (Incompatible with @c AW_HIDE)
+		Blend = AW_BLEND,               //! Uses a fade effect (top-level windows only)
+		Center = AW_CENTER,             //! Makes the window appear to collapse inward if AW_HIDE is used or expand outward if the AW_HIDE is not used.
+		Hide = AW_HIDE,                 //! Hides the window (By default, the window is shown)
+		LeftToRight = AW_HOR_POSITIVE,  //! Animates the window from left to right (Roll/slide only)
+		RightToLeft = AW_HOR_NEGATIVE,  //! Animates the window from right to left (Roll/slide only)
+		Slide = AW_SLIDE,               //! Uses slide animation (By default, roll is used)
+		TopToBottom = AW_VER_POSITIVE,  //! Animates the window from top to bottom (Roll/slide only)
+		BottomToTop = AW_VER_NEGATIVE,  //! Animates the window from bottom to top (Roll/slide only)
+	};
 
 // o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-o Class Declarations o-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
 namespace core::forms
@@ -1023,6 +1037,12 @@ namespace core::forms
 		void
 		acceptFiles() {
 			::DragAcceptFiles(this->handle(), TRUE);
+		}
+
+		void
+		animate(nstd::bitset<AnimateFlags> flags, chrono::milliseconds duration) {
+			if (!::AnimateWindow(this->handle(), win::DWord{duration.count()}, flags.value()))
+				win::LastError{}.throwAlways("AnimateWindow() failed");
 		}
 
 		void
