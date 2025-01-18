@@ -1086,7 +1086,9 @@ namespace core::forms
 		
 		void
 		focus() {
-			::SetFocus(this->handle());
+			if (!::SetFocus(this->handle()))
+				if (win::LastError err; !err)
+					err.throwAlways("SetFocus() failed");
 		}
 		
 		void
