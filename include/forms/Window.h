@@ -1111,7 +1111,7 @@ namespace core::forms
 			requires nstd::AtLeastOneType<Params...>
 		void
 		text(std::wstring_view format, Params&&... args) {
-			this->text(std::vformat(format, std::make_wformat_args(std::forward<Params>(args)...)));
+			this->text(std::vformat(format, std::make_wformat_args(args...)));
 		}
 
 		void
