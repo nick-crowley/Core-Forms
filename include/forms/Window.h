@@ -656,7 +656,138 @@ namespace core::forms
 			size() const = delete;
 			// o~-~=~-~=~-~=~-~=~-~=~-~=~-o Mutator Methods & Operators o~-~=~-~=~-~=~-~=~-~=~-~=~o
 		};
+#if 0
+		//! @brief	Navigates over (the handles of) top-level windows
+		class FormsExport TopLevelWindowIterator
+		  : public boost::iterator_facade<TopLevelWindowIterator, ::HWND, boost::forward_traversal_tag>
+		{
+			friend class boost::iterator_core_access;
+			// o~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-o Types & Constants o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
+		private:
+			using type = TopLevelWindowIterator;
+			using base = boost::iterator_facade<type, ::HWND, boost::forward_traversal_tag>;
+			using HandleCollection = std::vector<::HWND>;
 	
+			unsigned constexpr
+			inline static npos = UINT32_MAX;
+			// o~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=o Representation o-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
+		private:
+			HandleCollection mutable      Results;
+			unsigned                      Index = type::npos;
+			// o~-~=~-~=~-~=~-~=~-~=~-~=~-o Construction & Destruction o=~-~=~-~=~-~=~-~=~-~=~-~=~o
+		 public:
+			TopLevelWindowIterator(unsigned idx) noexcept : Index{idx}
+			{
+				std::ignore = ::EnumWindows(&type::onNextWindow, (::LPARAM)(uintptr_t)this);
+				if (this->Results.empty()) 
+					*this = type{};
+			}
+			// o~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o Copy & Move Semantics o-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
+		public:
+			satisfies(TopLevelWindowIterator,
+				IsSemiRegular,
+				NotSortable
+			);
+			// o~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=o Static Methods o-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
+		private:
+			::BOOL
+			static CALLBACK onNextWindow(::HWND wnd, ::LPARAM iterator) {
+				win::Boolean constexpr 
+				static ContinueSearch{true};
+
+				auto* const thís = reinterpret_cast<type*>(iterator);
+				thís->Results.push_back(wnd);
+				return ContinueSearch;
+			}
+			// o~-~=~-~=~-~=~-~=~-~=~-~=~o Observer Methods & Operators o~-~=~-~=~-~=~-~=~-~=~-~=~o
+		private:
+			bool 
+			equal(const type& r) const {
+				return this->Index == r.Index;
+			}
+
+			::HWND& 
+			dereference() const { 
+				return this->Results[this->Index]; 
+			}
+			// o~-~=~-~=~-~=~-~=~-~=~-~=~-o Mutator Methods & Operators o~-~=~-~=~-~=~-~=~-~=~-~=~o
+		private:
+			void 
+			increment() { 
+				if (++this->Index == this->Results.size())
+					*this = type{};
+			}
+		};
+		
+		//! @brief	Collection of top-level windows
+		//! @details  Enumeration occurs over a fixed-length snapshot taken by @c begin()
+		//! @remarks  Requires the declaration of @c TopLevelWindowIterator, above
+		class FormsExport TopLevelWindowCollection
+		{
+			// o~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-o Types & Constants o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
+		private:
+			using type = TopLevelWindowCollection;
+
+			template <nstd::AnyOf<UnmanagedWindow,UnmanagedWindow const> MaybeConstWindow>
+			using iterator_t = boost::transform_iterator<std::decay_t<MaybeConstWindow&(::HWND)>, TopLevelWindowIterator>;
+
+		public:
+			using const_iterator = iterator_t<UnmanagedWindow const>;
+			using iterator = iterator_t<UnmanagedWindow>;
+			using value_type = UnmanagedWindow;
+			using reference = UnmanagedWindow&;
+			using const_reference = UnmanagedWindow const&;
+			using size_type = size_t;
+			using difference_type = ptrdiff_t;
+			// o~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=o Representation o-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
+			
+			// o~-~=~-~=~-~=~-~=~-~=~-~=~-o Construction & Destruction o=~-~=~-~=~-~=~-~=~-~=~-~=~o
+			
+			// o~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o Copy & Move Semantics o-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
+		public:
+			satisfies(TopLevelWindowCollection,
+				IsDefaultConstructible,
+				IsCopyConstructible,
+				NotCopyAssignable,
+				NotEqualityComparable,
+				NotSortable
+			);
+			// o~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=o Static Methods o-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
+		public:
+			template <typename Self>
+			iterator_t<nstd::mirror_cv_ref_t<Self,UnmanagedWindow>>
+			begin(this Self&& self) {
+				return boost::make_transform_iterator(
+					TopLevelWindowIterator{0}, 
+					[](::HWND wnd) { return UnmanagedWindow{wnd}; }
+				);
+			}
+
+			template <typename Self>
+			iterator_t<nstd::mirror_cv_ref_t<Self,UnmanagedWindow>>
+			end(this Self&& self) {
+				return boost::make_transform_iterator(
+					TopLevelWindowIterator{}, 
+					[](::HWND wnd) { return UnmanagedWindow{wnd}; }
+				);
+			}
+			// o~-~=~-~=~-~=~-~=~-~=~-~=~o Observer Methods & Operators o~-~=~-~=~-~=~-~=~-~=~-~=~o
+		public:
+			const_iterator
+			cbegin() const {
+				return this->begin();
+			}
+
+			const_iterator
+			cend() const {
+				return this->end();
+			}
+
+			size_type
+			size() const = delete;
+			// o~-~=~-~=~-~=~-~=~-~=~-~=~-o Mutator Methods & Operators o~-~=~-~=~-~=~-~=~-~=~-~=~o
+		};
+#endif
 		//! @brief	Virtual collection of registered timers for this window
 		class FormsExport TimerCollection
 		{
