@@ -1313,34 +1313,36 @@ namespace core::forms
 			if (args.Object != ObjectId::Client)
 				return Unhandled;
 
+			// Dev: Is this method broken?
+			return Unhandled;
+#if IS_THIS_BROKEN
 			gsl::cwzstring clsName {};
 			switch (this->role())
 			{
-			case WindowRole::CheckButton:    clsName = WC_BUTTON; break;
-			case WindowRole::ComboBox:		 clsName = WC_COMBOBOX; break;
-			case WindowRole::Dialog:		 clsName = WC_DIALOG; break;
-			case WindowRole::Graphic:		 clsName = WC_STATIC; break;
-			case WindowRole::Grouping:		 clsName = WC_BUTTON; break;
-			case WindowRole::Link:			 clsName = WC_LINK; break;
-			case WindowRole::List:			 clsName = WC_LISTBOX; break;
-			case WindowRole::ProgressBar:	 clsName = PROGRESS_CLASS; break;
-			case WindowRole::PushButton:	 clsName = WC_BUTTON; break;
-			case WindowRole::RadioButton:	 clsName = WC_BUTTON; break;
-			case WindowRole::StaticText:	 clsName = WC_STATIC; break;
-			case WindowRole::Text:			 clsName = WC_EDIT; break;
-
-			default:
-				return Unhandled;
+			case WindowRole::CheckButton:  clsName = WC_BUTTON;      break;
+			case WindowRole::ComboBox:     clsName = WC_COMBOBOX;    break;
+			case WindowRole::Dialog:       clsName = WC_DIALOG;      break;
+			case WindowRole::Graphic:      clsName = WC_STATIC;      break;
+			case WindowRole::Grouping:     clsName = WC_BUTTON;      break;
+			case WindowRole::Link:         clsName = WC_LINK;        break;
+			case WindowRole::List:         clsName = WC_LISTBOX;     break;
+			case WindowRole::ProgressBar:  clsName = PROGRESS_CLASS; break;
+			case WindowRole::PushButton:   clsName = WC_BUTTON;      break;
+			case WindowRole::RadioButton:  clsName = WC_BUTTON;      break;
+			case WindowRole::StaticText:   clsName = WC_STATIC;      break;
+			case WindowRole::Text:         clsName = WC_EDIT;        break;
+			default:                       return Unhandled;
 			}
 
-			com::shared_ptr<::IAccessible> accessible;
+			SharedAccessible builtin;
 			if (clsName)
-				win::ThrowingHResult hr = ::CreateStdAccessibleProxyW(this->handle(), clsName, args.Flags, IID_IAccessible, std::out_ptr(accessible, adopt));
+				win::ThrowingHResult hr = ::CreateStdAccessibleProxyW(this->handle(), clsName, args.Flags, IID_IAccessible, std::out_ptr(builtin, adopt));
 			else
-				win::ThrowingHResult hr = ::CreateStdAccessibleObject(this->handle(), args.Flags, IID_IAccessible, std::out_ptr(accessible, adopt));
+				win::ThrowingHResult hr = ::CreateStdAccessibleObject(this->handle(), args.Flags, IID_IAccessible, std::out_ptr(builtin, adopt));
 
-			com::shared_ptr<::IAccessible> decorator = com::make_shared<Accessible>(*this,accessible);
+			SharedAccessible decorator = com::make_shared<AccessibleWithCustomRole>(*this, builtin);
 			return ::LresultFromObject(IID_IAccessible, args.Flags, decorator);
+#endif
 		}
 
 		Response
