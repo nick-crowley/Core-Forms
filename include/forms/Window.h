@@ -1775,7 +1775,8 @@ namespace core::forms
 		void 
 		createInternal(CreateWindowParams const& w) 
 		{
-			Invariant(this->Debug.hasState(ProcessingState::Idle));
+			//! @bug Is divergent behaviour caused by different state when creating child windows?
+			Invariant(this->Debug.hasState(ProcessingState::NotApplicable));
 
 			if (!::CreateWindowExW(
 				NULL, 
@@ -1788,7 +1789,7 @@ namespace core::forms
 				w.Module, 
 				(void*)&w.Parameter)
 			) {
-				this->Debug.setState(ProcessingState::Idle);
+				this->Debug.setState(ProcessingState::NotApplicable);
 				win::LastError{}.throwIfError("Failed to create '{}' window", to_string(w.Class));
 			}
 
