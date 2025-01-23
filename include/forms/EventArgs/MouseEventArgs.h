@@ -56,9 +56,9 @@ namespace core::forms
 		ButtonUp, 
 		ButtonDown, 
 		DoubleClick, 
-		Enter, 
 		Move, 
-		Hover
+		Hover,
+		Leave
 	};	
 }
 // o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-o Class Declarations o-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o

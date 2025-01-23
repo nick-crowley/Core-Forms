@@ -62,6 +62,16 @@ namespace core::forms
 		BottomToTop = AW_VER_NEGATIVE,  //! Animates the window from bottom to top (Roll/slide only)
 	};
 
+	enum class MouseTracking : ::DWORD
+	{
+		Abort = TME_CANCEL,
+		Hover = TME_HOVER,
+		Leave = TME_LEAVE,
+		NonClient = TME_NONCLIENT
+	};
+}
+metadata bool core::meta::Settings<core::bitwise_enum, core::forms::AnimateFlags> = true;
+metadata bool core::meta::Settings<core::bitwise_enum, core::forms::MouseTracking> = true;
 // o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-o Class Declarations o-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
 namespace core::forms
 {
@@ -667,7 +677,7 @@ namespace core::forms
 			using type = TopLevelWindowIterator;
 			using base = boost::iterator_facade<type, ::HWND, boost::forward_traversal_tag>;
 			using HandleCollection = std::vector<::HWND>;
-	
+
 			unsigned constexpr
 			inline static npos = UINT32_MAX;
 			// o~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=o Representation o-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
@@ -695,8 +705,8 @@ namespace core::forms
 				win::Boolean constexpr 
 				static ContinueSearch{true};
 
-				auto* const thÃ­s = reinterpret_cast<type*>(iterator);
-				thÃ­s->Results.push_back(wnd);
+				auto* const thís = reinterpret_cast<type*>(iterator);
+				thís->Results.push_back(wnd);
 				return ContinueSearch;
 			}
 			// o~-~=~-~=~-~=~-~=~-~=~-~=~o Observer Methods & Operators o~-~=~-~=~-~=~-~=~-~=~-~=~o
@@ -894,11 +904,6 @@ namespace core::forms
 		MessageDictionary const
 		static MessageDatabase;
 		// o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=o Static Representation o~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~o
-	private:
-		//! @brief	Window beneath the cursor, if any
-		nstd::return_t<Window const*>
-		static BeneathCursor;
-
 	public:
 		//! @brief	All windows created by core-forms
 		ExistingWindowCollection 
@@ -926,6 +931,8 @@ namespace core::forms
 		ShowWindowEvent		    Hidden;
 		MouseEvent              MouseDown;
 		MouseEvent              MouseUp;
+		MouseEvent              MouseHover;
+		MouseEvent              MouseLeave;
 		MouseEvent              MouseMove;
 		NonClientMouseEvent     NonClientMouseDown;
 		NonClientMouseEvent     NonClientMouseUp;
@@ -980,13 +987,9 @@ namespace core::forms
 			if (message == WM_GETMINMAXINFO) {
 				return Window::onMinMaxInfo({wParam,lParam});
 			}
-			else {
-				if (message == WM_MOUSEMOVE && Window::BeneathCursor)
-					Window::BeneathCursor = nullptr;
-				
+			else 
 				throw runtime_error{"Received {} for unrecognised window {}", Window::MessageDatabase.name(message), 
 					to_hexString((uintptr_t)hWnd)};
-			}
 		}
 	
 	protected:
@@ -1230,6 +1233,13 @@ namespace core::forms
 		}
 		
 		void
+		requestMouseEvents(MouseTracking flags = MouseTracking::Hover|MouseTracking::Leave) {
+			::TRACKMOUSEEVENT req{.cbSize = sizeof(req), .dwFlags = std::to_underlying(flags), .hwndTrack = this->handle(), .dwHoverTime = HOVER_DEFAULT };
+			if (!::TrackMouseEvent(&req))
+				win::LastError{}.throwAlways("TrackMouseEvent() failed");
+		}
+
+		void
 		text(RichText rt) {
 			if (rt.Colour)
 				this->textColour(*rt.Colour);
@@ -1312,7 +1322,7 @@ namespace core::forms
 		virtual onGetObject(GetObjectEventArgs args) {
 			if (args.Object != ObjectId::Client)
 				return Unhandled;
-
+			
 			// Dev: Is this method broken?
 			return Unhandled;
 #if IS_THIS_BROKEN
@@ -1351,7 +1361,7 @@ namespace core::forms
 		}
 	
 		Response
-		virtual onMouseEnter(MouseEventArgs args) {
+		virtual onMouseHover(MouseEventArgs args) {
 			return Unhandled;
 		}
 
@@ -1549,16 +1559,13 @@ namespace core::forms
 			case WM_LBUTTONDOWN:
 				return this->onMouseDown({MouseMessage::ButtonDown,MouseButton::Left,wParam,lParam});
 			
+			case WM_MOUSEHOVER:
+				return this->onMouseHover({MouseMessage::Hover,MouseButton::None,wParam,lParam});
+			
 			case WM_MOUSELEAVE:
 				return this->onMouseLeave();
 			
 			case WM_MOUSEMOVE:
-				if (Window::BeneathCursor != this) {
-					Window::BeneathCursor = this;
-					// FIXME: Merge onMouseEnter() into onMouseMove() with MouseMessage::Enter to reduce # of mouse-related events
-					if (auto r = this->onMouseEnter({MouseMessage::Enter,MouseButton::None,wParam,lParam}); r != Unhandled)
-						return r;
-				}
 				return this->onMouseMove({MouseMessage::Move,MouseButton::None,wParam,lParam});
 			
 			case WM_LBUTTONUP:
@@ -1724,6 +1731,14 @@ namespace core::forms
 			
 			case WM_LBUTTONUP:
 				this->MouseUp.raise(*this, MouseEventArgs{MouseMessage::ButtonUp,MouseButton::Left,wParam,lParam});
+				return;
+			
+			case WM_MOUSELEAVE:
+				this->MouseLeave.raise(*this, MouseEventArgs{MouseMessage::Leave,MouseButton::None,wParam,lParam});
+				return;
+			
+			case WM_MOUSEHOVER:
+				this->MouseHover.raise(*this, MouseEventArgs{MouseMessage::Hover,MouseButton::None,wParam,lParam});
 				return;
 			
 			case WM_MOUSEMOVE:

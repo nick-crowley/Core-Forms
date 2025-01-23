@@ -4,9 +4,6 @@
 using namespace core;
 using namespace forms;
 
-Window const*
-Window::BeneathCursor{};
-
 Window::ExistingWindowCollection 
 Window::ExistingWindows{};
 	
