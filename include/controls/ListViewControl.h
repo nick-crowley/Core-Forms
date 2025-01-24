@@ -529,6 +529,17 @@ namespace core::forms
 			}
 		
 			void
+			text(RichText const& rt) {
+				Invariant(this->Owner->ownerDraw());
+				auto& data = this->data<ItemData>();
+				data.SubItems[this->Index].Text = rt.Text;
+				if (rt.Colour)
+					data.SubItems[this->Index].Colour = *rt.Colour;
+				if (rt.Font)
+					data.SubItems[this->Index].Font = *rt.Font;
+			}
+
+			void
 			textColour(AnyColour c) {
 				Invariant(this->Owner->ownerDraw());
 				this->data<ItemData>().SubItems[this->Index].Colour = c;
