@@ -401,7 +401,9 @@ LookNFeelProvider::measure(ComboBoxControl& ctrl, MeasureItemEventArgs& args) co
 		args.Item.Height = args.Graphics.measureText(L"Wjgy").Height;
 		if (useIcons)
 			args.Item.Height = std::max<LONG>(args.Item.Height, SmallIcon.Height);
-		args.Item.Height = std::max<LONG>(args.Item.Height, ctrl.Items.height());
+		
+		//! @bug  Causes a crash when creating the ComboBox
+		// args.Item.Height = std::max<LONG>(args.Item.Height, ctrl.Items.height());
 	}
 	// [VARIABLE-HEIGHT] Calculate per-item height
 	else {
