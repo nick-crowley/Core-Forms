@@ -721,6 +721,8 @@ LookNFeelProvider::measure(ListViewControl& ctrl, MeasureItemEventArgs& args) co
 	if (ctrl.features().test(ListViewFeature::Icons))
 		args.Item.Height = std::max<uint32_t>(args.Item.Height, 24);
 	
+	args.Item.Height += 2*Measurement{SystemMetric::cyEdge};
+
 	args.Graphics.restore();
 }
 
