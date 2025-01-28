@@ -469,17 +469,28 @@ LookNFeelProvider::draw(LabelControl& ctrl, OwnerDrawEventArgs& args) const
 	args.Graphics.setBrush(ctrl.backColour());
 	args.Graphics.fillRect(args.Item.Area);
 
-	// Draw text
+	// Setup appearance
 	args.Graphics.setFont(ctrl.font());
 	args.Graphics.textColour(ctrl.textColour(), ctrl.backColour());
+
+	// Manipulate drawing flags
+	auto const text = ctrl.text();
 	nstd::bitset<DrawTextFlags> flags = forms::drawTextFlags(ctrl.align());
+
+	// [BOTTOM] Only supported when 'SingleLine' is set
 	if (flags.test(DrawTextFlags::Bottom)) 
 		flags.set(DrawTextFlags::SingleLine, true);
+
+	// [V-CENTRE] Need to measure the text to know whether to set 'Single Line'
 	else if (flags.test(DrawTextFlags::VCentre)) {
+		if (args.Graphics.measureText(text).Width > args.Item.Area.width()) {
 		flags.set(DrawTextFlags::WordBreak, true);
 		flags.set(DrawTextFlags::SingleLine, false);
 	}
-	args.Graphics.drawText(ctrl.text(), args.Item.Area, flags);
+		else 
+			flags.set(DrawTextFlags::SingleLine, true);
+	}
+	args.Graphics.drawText(text, args.Item.Area, flags);
 
 	args.Graphics.restore();
 }
