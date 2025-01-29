@@ -484,9 +484,9 @@ LookNFeelProvider::draw(LabelControl& ctrl, OwnerDrawEventArgs& args) const
 	// [V-CENTRE] Need to measure the text to know whether to set 'Single Line'
 	else if (flags.test(DrawTextFlags::VCentre)) {
 		if (args.Graphics.measureText(text).Width > args.Item.Area.width()) {
-		flags.set(DrawTextFlags::WordBreak, true);
-		flags.set(DrawTextFlags::SingleLine, false);
-	}
+			flags.set(DrawTextFlags::WordBreak, true);
+			flags.set(DrawTextFlags::SingleLine, false);
+		}
 		else 
 			flags.set(DrawTextFlags::SingleLine, true);
 	}
@@ -898,7 +898,7 @@ LookNFeelProvider::measure(Window& wnd, MeasureMenuEventArgs& args) const
 		// [TOP-LEVEL] Cannot contain icons or shortcuts
 		if (item.IsTopLevel) {
 			args.Item.Height = std::max<uint32_t>(args.Item.Height, size.Height);
-			args.Item.Width = 4*Measurement{SystemMetric::cxEdge} + size.Width;
+			args.Item.Width = 0*Measurement{SystemMetric::cxEdge} + size.Width;
 		}
 		// [SUB-MENU] Account for both edges, icon gutter, divider gap, and text
 		else {
