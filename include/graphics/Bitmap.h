@@ -96,7 +96,67 @@ namespace core::forms
 		}
 		
 		Bitmap
-		static load(std::wstring_view path, Size dimensions, ColourDepth depth) 
+		static createOverlay(::HDC required, Bitmap source, Colour solid) {
+			//NB: source mustn't be selected into required
+
+			//! @hack  ::GetDIBBits() is returning 8-bytes more than expected. Colour table is not expected
+			struct BITMAPINFO_Padded : BITMAPINFO {
+				std::byte dummy[8];
+			};
+			
+			auto const dimensions = source.size();
+			size_t const numPixels = dimensions.Width * dimensions.Height;
+			size_t const pixelSize = sizeof(::RGBQUAD);
+			BITMAPINFO_Padded info{sizeof(info.bmiHeader)};
+			if (!::GetDIBits(required, *source.handle(), 0, dimensions.Height, nullptr, &info, DIB_RGB_COLORS))
+				win::LastError{}.throwAlways("GetDIBits(nullptr) failed");
+			ThrowIf(source, info.bmiHeader.biBitCount != 32);
+			
+			// Extract pixel data
+			auto& imageHeader = info.bmiHeader;
+			std::vector<std::byte> inputPixels{numPixels * pixelSize};
+			if (!::GetDIBits(required, *source.handle(), 0, dimensions.Height, inputPixels.data(), &info, DIB_RGB_COLORS))
+				win::LastError{}.throwAlways("GetDIBits() failed");
+
+			// ::CreateBitmap() expects a bottom-up DIB
+			std::vector<std::byte>   outputPixels{numPixels * pixelSize};
+			filesystem::MemoryStream outputStream{std::span{outputPixels}};
+			filesystem::BinaryWriter output{outputStream};
+			
+			// Seek to the first/last line
+			bool const bottomUpDib = imageHeader.biHeight > 0;
+			std::ptrdiff_t const lineLength = imageHeader.biWidth * pixelSize;
+			filesystem::MemoryStream inputStream{std::span{inputPixels}};
+			filesystem::BinaryReader input{inputStream};
+			if (bottomUpDib)
+				inputStream.seek(filesystem::Origin::Current, std::abs(imageHeader.biHeight) * lineLength);
+
+			for (size_t idxLine = 0; idxLine < std::abs(imageHeader.biHeight); ++idxLine) {
+				if (bottomUpDib)
+					inputStream.seek(filesystem::Origin::Current, -lineLength);
+
+				// Change colour of every pixel with non-zero alpha
+				for (size_t x = 0; x < imageHeader.biWidth; ++x) {
+					auto quad = input.read<::RGBQUAD>();
+					if (quad.rgbReserved) {
+						quad.rgbRed = forms::getRed(solid) * quad.rgbReserved / 0xff;
+						quad.rgbBlue = forms::getBlue(solid) * quad.rgbReserved / 0xff;
+						quad.rgbGreen = forms::getGreen(solid) * quad.rgbReserved / 0xff;
+					}
+					output.write(quad);
+				}
+
+				if (bottomUpDib)
+					inputStream.seek(filesystem::Origin::Current, -lineLength);
+			}
+
+			// Create device-dependent bitmap
+			if (SharedBitmap newBitmap{::CreateBitmap(dimensions.Width, dimensions.Height, 1, std::to_underlying(ColourDepth::bpp32), outputPixels.data())}; !newBitmap)
+				win::LastError{}.throwAlways("CreateBitmap() failed");
+			else
+				return Bitmap{newBitmap, dimensions, ColourDepth::bpp32};
+		}
+		
 		Bitmap
 		static load(std::wstring_view path) 
 		{

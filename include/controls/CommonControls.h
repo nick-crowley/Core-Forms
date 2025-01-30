@@ -37,6 +37,7 @@
 #include "controls/GroupBoxControl.h"
 #include "controls/PictureControl.h"
 #include "controls/RadioButtonControl.h"
+#include "controls/IlluminatedRadioButtonControl.h"
 #include "controls/StaticControl.h"
 #include "controls/ComboBoxControl.h"
 #include "controls/ListBoxControl.h"
