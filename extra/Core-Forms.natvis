@@ -1,7 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
 <AutoVisualizer xmlns="http://schemas.microsoft.com/vstudio/debugger/natvis/2010">
 
-	<Type Name="core::forms::Brush">
+  <Type Name="core::forms::AccessibleWindow">
+    <Intrinsic Name="simple" Expression="Index._Has_value"/>
+    <DisplayString Condition="simple()" >{{ accessibility: simple element (id #{Index}) }}</DisplayString>
+    <DisplayString>{{ accessibility: complex element }}</DisplayString>
+    <Expand>
+      <Item Name="[index]" Condition="simple()">Index</Item>
+      <Item Name="[parent]" Condition="simple()">Object</Item>
+      <Item Name="[children]">Children</Item>
+    </Expand>
+  </Type>
+
+  <Type Name="core::forms::AccessibleWindow::AccessibleAdapter">
+    <DisplayString>{Object}</DisplayString>
+  </Type>
+
+  <Type Name="core::forms::AccessibleWindow::ChildElementCollection">
+    <DisplayString>{{ Virtual child element collection }}</DisplayString>
+    <Expand>
+      <Item Name="[parent]">*Parent</Item>
+    </Expand>
+  </Type>
+
+  <Type Name="core::forms::AccessibleWindow::AccessibleAdapter">
+    <DisplayString>{Object}</DisplayString>
+  </Type>
+
+  <Type Name="core::forms::Brush">
 		<DisplayString>{Handle}</DisplayString>
 	</Type>
 
