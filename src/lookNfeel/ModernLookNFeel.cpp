@@ -175,7 +175,7 @@ ModernLookNFeel::draw(CheckBoxControl& ctrl, OwnerDrawEventArgs& args) const
 		Pen outline{SystemColour::ButtonShadow, 2, PenStyle::InsideFrame};
 		args.Graphics.setBrush(StockBrush::Hollow);
 		args.Graphics.setPen(outline);
-		args.Graphics.drawRect(args.Item.Area);
+		args.Graphics.drawRoundRect(args.Item.Area, Size{6,6});
 	}
 
 	args.Graphics.restore();
