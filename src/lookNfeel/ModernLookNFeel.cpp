@@ -72,30 +72,81 @@ ModernLookNFeel::draw(ButtonControl& ctrl, OwnerDrawEventArgs& args) const
 {
 	if (!ctrl.ownerDraw())
 		throw runtime_error{"Button #{} must be OwnerDraw", args.Ident};
-	
+
+	// Cleanup
+	final_act(&) noexcept {
+		args.Graphics.restore();
+	};
+
 	// Draw background
+	bool const enabled = ctrl.enabled();
 	auto const state = ctrl.state();
-	auto const pushed = state.test(ButtonState::Pushed);
-	auto const backcolour = !pushed ? this->button() : this->tertiary();
+	bool const pushed = state.test(ButtonState::Pushed);
+	bool const flashing = ctrl.flashing();
+	Colour backcolour = to_colour(ctrl.backColour());
+	if (flashing && enabled) {
+		bool const lighten = ((int)ctrl.flashProgress().value() % 40) < 20;
+		backcolour = darken(backcolour, Percentage{lighten ? 130 : 60, unconstrained});
+	}
+	else if (pushed || !enabled)
+		backcolour = darken(backcolour, Percentage{60});
 	args.Graphics.setBrush(backcolour);
 	args.Graphics.fillRect(args.Item.Area);
 
 	// Draw text
-	auto const enabled = ctrl.enabled();
 	Rect const content = args.Item.Area - Border{SystemMetric::cxFixedFrame} + (pushed ? Point{1,1} : Point::Zero);
 	args.Graphics.setFont(ctrl.font());
 	args.Graphics.textColour(enabled ? ctrl.textColour() : this->tertiary(), backcolour);
 	args.Graphics.drawText(ctrl.text(), content, forms::drawTextFlags(ctrl.align()));
 
-	// Draw focus rectangle
-	if (auto const focused = state.test(ButtonState::Focus); focused && !pushed) {
-		Pen outline{this->tertiary(), 2, PenStyle::InsideFrame};
+	// [NOT-FLASHING] Draw focus rectangle
+	if (bool const focused = state.test(ButtonState::Focus); focused && !pushed && !flashing) {
+		Pen const outline{this->tertiary(), 2, PenStyle::InsideFrame};
 		args.Graphics.setBrush(StockBrush::Hollow);
 		args.Graphics.setPen(outline);
 		args.Graphics.drawRect(args.Item.Area);
 	}
 
-	args.Graphics.restore();
+	// [FLASHING]
+	if (!ctrl.flashing()) 
+		return;
+
+	Point const corners[5] {
+		args.Item.Area.topLeft(),
+		args.Item.Area.topRight(),
+		args.Item.Area.bottomRight(),
+		args.Item.Area.bottomLeft(),
+		args.Item.Area.topLeft()
+	};
+	Pen const outline{this->primary(), 4, PenStyle::InsideFrame};
+	args.Graphics.setPen(outline);
+	
+	// [50% - 100%] Outline with thick pen
+	if (auto const progress = ctrl.flashProgress(); progress.value() > 50) {
+		args.Graphics.drawLines(corners);
+		return;
+	}
+
+	// [0% - 50%] Render outline progressively
+	float edges[4];
+	float totalDistance{};
+	for (auto [idx, r] : views::slide(corners, 2) | views::enumerate) {
+		edges[idx] = Point::distance(r.front(), r.back());
+		totalDistance += edges[idx];
+	}
+	float const remainingDistance = 2 * totalDistance * ctrl.flashProgress();
+	std::vector path { corners[0] };
+	for (float remaining = remainingDistance; auto [idx, r] : views::slide(corners, 2) | views::enumerate) {
+		if (remaining <= edges[idx])
+			path.push_back(Point::interpolate(r.front(), r.back(), remaining));
+		else
+			path.push_back(r.back());
+
+		if (remaining -= edges[idx]; remaining <= 0)
+			break;
+	}
+	if (path.size() > 1)
+		args.Graphics.drawLines(path);
 }
 
 void
