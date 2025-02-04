@@ -190,9 +190,9 @@ set_target_properties(libCoreForms PROPERTIES
 
 # Set export macros to 'static library' (same for all dependencies)
 target_compile_definitions(libCoreForms
-	PUBLIC ${PROJECT_STATIC_MACRO}
-	PUBLIC CORE_COM_STATIC
-	PUBLIC CORE_PLATFORM_STATIC
+	PRIVATE ${PROJECT_STATIC_MACRO}
+	PRIVATE CORE_COM_STATIC
+	PRIVATE CORE_PLATFORM_STATIC
 )
 
 # Link CRT statically
@@ -250,9 +250,9 @@ target_link_libraries(dllCoreForms
 
 # Set export macros to 'export DLL' and set dependencies to 'import DLL'
 target_compile_definitions(dllCoreForms
-	PUBLIC ${PROJECT_EXPORT_MACRO}
-	PUBLIC CORE_COM_IMPORT
-	PUBLIC CORE_PLATFORM_IMPORT
+	PRIVATE ${PROJECT_EXPORT_MACRO}
+	PRIVATE CORE_COM_IMPORT
+	PRIVATE CORE_PLATFORM_IMPORT
 )
 
 # Link CRT dynamically
