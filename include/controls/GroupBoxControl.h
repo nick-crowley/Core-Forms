@@ -50,8 +50,7 @@ namespace core::forms
 		implicit
 		GroupBoxControl(uint16_t id) : ButtonControl{id}
 		{
-			this->backColour(this->LookNFeel->window());
-			this->font(this->LookNFeel->heading2());
+			this->Created += {*this, &GroupBoxControl::this_Created};
 		}
 		// o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o Copy & Move Semantics o-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~o
 
@@ -83,6 +82,12 @@ namespace core::forms
 			}
 
 			return Unhandled;
+		}
+
+	private:
+		void this_Created(Window& sender, CreateWindowEventArgs args) {
+			this->backColour(this->LookNFeel->window());
+			this->font(this->LookNFeel->heading2());
 		}
 	};
 }
