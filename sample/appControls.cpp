@@ -97,7 +97,7 @@ private:
 		if (this->ReverseItemsCheck.checked())
 			std::reverse(indexes.begin(), indexes.end());
 		
-		// ListBoxes expose their items via their @c Items and @SelectedIndicies properties, which
+		// ListBoxes expose their items via their @c Items and @c SelectedIndicies properties, which
 		//  are both C++ container facades over the standard Windows messages.
 		this->ItemList.Items.clear();
 		for (unsigned idx : indexes)
