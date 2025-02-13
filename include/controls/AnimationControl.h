@@ -217,8 +217,8 @@ namespace core::forms
 			}
 			
 			// Construct filter graph and VMR-v9 renderer
-			this->GraphBuilder = com::make_shared<CLSID_FilterGraph, IGraphBuilder>(CLSCTX_INPROC_SERVER);
-			this->Renderer = com::make_shared<CLSID_VideoMixingRenderer9, IBaseFilter>(CLSCTX_INPROC_SERVER);
+			this->GraphBuilder = com::make_shared<CLSID_FilterGraph, IGraphBuilder>(com::ClassContext::InProcServer);
+			this->Renderer = com::make_shared<CLSID_VideoMixingRenderer9, IBaseFilter>(com::ClassContext::InProcServer);
 
 			// Configure windowless rendering
 			win::ThrowingHResult hr = this->GraphBuilder->AddFilter(this->Renderer, L"VMR-9");
@@ -364,7 +364,7 @@ namespace core::forms
 			SharedFilter sourceFilter;
 			hr = this->GraphBuilder->AddSourceFilter(filename.native().c_str(), L"SOURCE", std::out_ptr(sourceFilter, adopt));
 
-			SharedFilter audioFilter = com::make_shared<CLSID_DSoundRender, ::IBaseFilter>(CLSCTX_INPROC_SERVER);
+			SharedFilter audioFilter = com::make_shared<CLSID_DSoundRender, ::IBaseFilter>(com::ClassContext::InProcServer);
 			hr = this->GraphBuilder->AddFilter(audioFilter, L"Audio Renderer");
 
 			
