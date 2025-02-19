@@ -128,7 +128,7 @@ namespace core::forms
 		inline static windowFromAccessibleObject = com::function<1>(::WindowFromAccessibleObject, nameof(WindowFromAccessibleObject));
 
 		auto constexpr
-		inline static accessibleObjectFromWindow = com::function<1 /*,adapt<1, IAccessible*>*/>(::AccessibleObjectFromWindow, nameof(AccessibleObjectFromWindow));
+		inline static accessibleObjectFromWindow = com::function<1, adapt<1, ::IAccessible*>, adapt<1, SharedAccessible, meta::adopt_t>>(::AccessibleObjectFromWindow, nameof(AccessibleObjectFromWindow));
 		
 		//! @brief  Forward-only iterator navigating over the virtual children of any accessible window
 		class ChildElementIterator : public boost::iterator_facade<ChildElementIterator, AccessibleWindow, boost::forward_traversal_tag> 
@@ -412,10 +412,9 @@ namespace core::forms
 				}
 		AccessibleWindow
 		static fromWindow(AnyWindow& w) {
-			void* obj = accessibleObjectFromWindow(w.handle(), std::to_underlying(forms::ObjectId::Client), IID_IAccessible);
-			return AccessibleWindow{
-				SharedAccessible{adopt, static_cast<IAccessible*>(obj)}
-			};
+			return AccessibleWindow(
+				accessibleObjectFromWindow(w.handle(), std::to_underlying(forms::ObjectId::Client), IID_IAccessible)
+			);
 		}
 		// o~=~-~=~-~=~-~=~-~=~-~=~-~=~o Observer Methods & Operators o~-~=~-~=~-~=~-~=~-~=~-~=~-~o
 	public:
