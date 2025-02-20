@@ -37,12 +37,15 @@
 // o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o Forward Declarations o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
 namespace core::com 
 {
+	using SharedImageList = shared_ptr<::IImageList>;
+	using SharedImageList2 = shared_ptr<::IImageList2>;
+
 	template <>
-	shared_ptr<::IImageList>
+	SharedImageList
 	inline make_shared<CLSID_ImageList,::IImageList>(ClassContext ctx);
 	
 	template <>
-	shared_ptr<::IImageList2>
+	SharedImageList2
 	inline make_shared<CLSID_ImageList,::IImageList2>(ClassContext ctx);
 }
 // o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~o Macro Definitions o-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
@@ -239,23 +242,27 @@ namespace core::forms
 namespace core::com 
 {
 	template <>
-	shared_ptr<::IImageList>
+	SharedImageList
 	inline make_shared<CLSID_ImageList,::IImageList>(ClassContext /*ctx*/)
 	{
-		// Since @c CLSID_ImageList isn't really registered we must use ::ImageList_CoCreateInstance()
-		//  instead of ::CoCreateInstance() 
-		shared_ptr<::IImageList> object;
-		win::ThrowingHResult hr = ::ImageList_CoCreateInstance(CLSID_ImageList, nullptr, IID_IImageList, std::out_ptr(object,adopt));
-		return object;
+		// Since @c CLSID_ImageList isn't genuinely registered on the system, we must
+		//  use ::ImageList_CoCreateInstance() instead of ::CoCreateInstance() 
+		auto constexpr
+		static coCreateInstance = function<1, adapt<1,::IImageList*>, adapt<1,SharedImageList,meta::adopt_t>>(::ImageList_CoCreateInstance, nameof(ImageList_CoCreateInstance));
+
+		return coCreateInstance(CLSID_ImageList, nullptr, IID_IImageList);
 	}
 	
 	template <>
-	shared_ptr<::IImageList2>
+	SharedImageList2
 	inline make_shared<CLSID_ImageList,::IImageList2>(ClassContext /*ctx*/)
 	{
-		shared_ptr<::IImageList2> object;
-		win::ThrowingHResult hr = ::ImageList_CoCreateInstance(CLSID_ImageList, nullptr, IID_IImageList2, std::out_ptr(object,adopt));
-		return object;
+		// Since @c CLSID_ImageList isn't genuinely registered on the system, we must
+		//  use ::ImageList_CoCreateInstance() instead of ::CoCreateInstance() 
+		auto constexpr
+		static coCreateInstance = function<1, adapt<1,::IImageList2*>, adapt<1,SharedImageList2,meta::adopt_t>>(::ImageList_CoCreateInstance, nameof(ImageList_CoCreateInstance));
+
+		return coCreateInstance(CLSID_ImageList, nullptr, IID_IImageList2);
 	}
 }
 // o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=-o End of File o-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
