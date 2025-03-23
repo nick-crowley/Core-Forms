@@ -13,7 +13,7 @@
 #include <commoncontrols.h>                       //!< ImageList
 #include <vsstyle.h>                              //!< Parts and States
 #include <Vssym32.h>                              //!< Properties
-#include <Uxtheme.h>
+#include <Uxtheme.h>                              //!< Themes
 #include <shellapi.h>                             //!< ShellImageList
 #include <dwmapi.h>                               //!< Desktop Window Manager (darkmode support)
 #include "win/LResult.h"

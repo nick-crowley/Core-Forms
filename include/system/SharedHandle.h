@@ -106,6 +106,14 @@ namespace core::forms
             auto constexpr
             inline static release = &::DeleteObject;
         };
+
+        struct ThemeTraits {
+            ::HTHEME constexpr
+            inline static empty = nullptr;
+
+            auto constexpr
+            inline static release = &::CloseThemeData;
+        };
         
         struct WindowTraits {
             ::HWND constexpr
@@ -140,9 +148,12 @@ namespace core::forms
     //! @brief  Shared @c ::HMENU released using @c ::DestroyMenu()
     using SharedMenu = SmartHandle<::HMENU>;
     
-    //! @brief  Shared @c ::HPEN released using @c ::DeleteObject()
-    using SharedPen = SmartHandle<::HPEN, detail::GdiObjectTraits<::HPEN>>;
-    
+	//! @brief  Shared @c ::HPEN released using @c ::DeleteObject()
+	using SharedPen = SmartHandle<::HPEN, detail::GdiObjectTraits<::HPEN>>;
+
+	//! @brief  Shared @c ::HTHEME released using @c ::CloseThemeData()
+	using SharedTheme = SmartHandle<::HTHEME, detail::ThemeTraits>;
+
 	//! @brief  Shared @c ::ATOM released using @c ::UnregisterClassA()
     using SharedAtom = SmartHandle<::ATOM, detail::AtomTraits>;
     

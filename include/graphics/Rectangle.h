@@ -129,7 +129,14 @@ namespace core::forms
 		);
 
 		// o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=o Static Methods o-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~o
-
+	public:
+		template <nstd::ObjectPointer Pointer, typename Self>
+		Pointer constexpr
+		cast(this Self&& self) noexcept {
+			static_assert(sizeof(type) == sizeof(std::remove_pointer_t<Pointer>));
+			static_assert((std::is_const_v<std::remove_reference_t<Self>> && !std::is_const_v<std::remove_pointer_t<Pointer>>) == false, "Conversion would lose cv-qualifiers");
+			return std::bit_cast<Pointer>(&self);
+		}
 		// o~=~-~=~-~=~-~=~-~=~-~=~-~=~o Observer Methods & Operators o~-~=~-~=~-~=~-~=~-~=~-~=~-~o
 	public:
 		Point constexpr
@@ -261,7 +268,7 @@ namespace core::forms
 			r.resize(sz);
 			return r;
 		}
-	
+
 		implicit constexpr
 		operator ::RECT const*() const noexcept {
 			static_assert(sizeof(Rect)==sizeof(::RECT));
