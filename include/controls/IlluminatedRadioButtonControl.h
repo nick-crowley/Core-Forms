@@ -222,11 +222,13 @@ namespace core::forms
 			Rect const clientArea = this->clientRect();
 			Rect const imageArea = (clientArea - 1.5f * edgeBorder).square();
 			Rect const textArea = Rect{imageArea.Right, clientArea.Top, clientArea.Right, clientArea.Bottom} - 1.5f * edgeBorder;
-			/*AnyColour const textColour = isDisabled ? this->DisabledColour : this->IlluminationColour ? *this->IlluminationColour : this->LookNFeel->primary();
+			AnyColour const textColour = isDisabled               ? this->DisabledColour 
+			                           : this->IlluminationColour ? *this->IlluminationColour 
+			                           :                            this->textColour();
 			forms::Font const textFont = isChecked ? this->SelectedFont : this->font();
 			args.Graphics.setFont(textFont);
 			args.Graphics.textColour(textColour);
-			args.Graphics.drawText(this->text(), textArea, DrawTextFlags::VCentre|DrawTextFlags::SingleLine);*/
+			args.Graphics.drawText(this->text(), textArea, DrawTextFlags::VCentre|DrawTextFlags::SingleLine);
 
 			// [optional] Graphic (potentially oscillating opacity)
 			if (!this->Image)
