@@ -471,6 +471,13 @@ namespace core::forms
 		}
 
 		void 
+		createEmbedded(Window& parent, Window const& placeholder)
+		{
+			this->createEmbedded(win::ProcessModule, parent, placeholder.wndRect(parent));
+			this->order(placeholder.handle());
+		}
+
+		void 
 		createModeless(win::Module source, Window* parent = nullptr)
 		{
 			this->createInternal(source, DialogMode::NonModal, parent);
