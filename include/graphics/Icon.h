@@ -30,6 +30,7 @@
 #include "graphics/Rectangle.h"
 #include "system/SharedHandle.h"
 #include "win/Module.h"
+#pragma comment(lib, "Shell32.lib")
 // o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o Name Imports o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
 
 // o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o Forward Declarations o~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~-~=~o
@@ -95,6 +96,19 @@ namespace core::forms
 				win::LastError{}.throwAlways("LoadImage({}, {}) failed", to_string(name), to_string(dimensions));
 			else
 				return Icon{SharedIcon{icon,&::DestroyIcon}, dimensions};
+		}
+
+		Icon
+		static extract(std::filesystem::path const& file, Size dimensions = Size{SystemMetric::cxIcon,SystemMetric::cyIcon}, int index = 0)
+		{
+			ThrowIfEmpty(file);
+
+			auto const side = std::max(dimensions.Width, dimensions.Height);
+			::HICON icon{};
+			if (::HRESULT const hr = ::SHDefExtractIconW(file.c_str(), index, 0, &icon, nullptr, MAKELONG(side, 0)); hr != S_OK || !icon)
+				win::HResult{hr == S_OK ? E_FAIL : hr}.throwAlways("SHDefExtractIcon({}, #{}) failed", toUtf8(file.wstring()), index);
+			else
+				return Icon{SharedIcon{icon,&::DestroyIcon}, Size{side,side}};
 		}
 		// o~=~-~=~-~=~-~=~-~=~-~=~-~=~o Observer Methods & Operators o~-~=~-~=~-~=~-~=~-~=~-~=~-~o
 	public:

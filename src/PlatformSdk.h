@@ -15,5 +15,6 @@
 #include <Vssym32.h>                              //!< Properties
 #include <Uxtheme.h>                              //!< Themes
 #include <shellapi.h>                             //!< ShellImageList
+#include <shlobj_core.h>                          //!< SHDefExtractIconW
 #include <dwmapi.h>                               //!< Desktop Window Manager (darkmode support)
 #include "win/LResult.h"
